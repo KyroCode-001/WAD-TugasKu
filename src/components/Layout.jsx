@@ -21,7 +21,7 @@ export default function Layout() {
         </nav>
       </header>
 
-      <main className="min-h-screen">
+      <main className="min-h-screen p-8 md:p-10 bg-slate-50">
         <Outlet />
       </main>
 
