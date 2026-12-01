@@ -23,7 +23,7 @@ export default function Layout() {
       </header>
 
       <main className="min-h-screen p-8 md:p-10 bg-slate-50">
-       <Outlet />
+        <Outlet />
       </main>
       <Toaster position="top-right" />
 
