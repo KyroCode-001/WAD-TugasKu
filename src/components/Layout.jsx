@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router";
+import { Toaster } from "react-hot-toast";
 
 export default function Layout() {
   const link = "no-underline text-slate-600 hover:text-indigo-600";
@@ -22,8 +23,9 @@ export default function Layout() {
       </header>
 
       <main className="min-h-screen p-8 md:p-10 bg-slate-50">
-        <Outlet />
+       <Outlet />
       </main>
+      <Toaster position="top-right" />
 
       <footer id="kontak" className="bg-slate-900 text-slate-300 p-8 md:p-10">
         <div className="flex flex-col md:flex-row gap-8">
