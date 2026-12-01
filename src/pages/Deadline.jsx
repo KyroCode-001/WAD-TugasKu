@@ -22,9 +22,14 @@ function SortableCard({ t }) {
 export default function Deadline() {
   const { tugas, urutkanTugas } = useTugas();
   const sensors = useSensors(useSensor(PointerSensor));
-  function handleDragEnd(e) {
+   function handleDragEnd(e) {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
+    const activeItem = tugas.find(t => t.id === active.id);
+    const overItem = tugas.find(t => t.id === over.id);
+    if (!activeItem || !overItem) return;
+    // Tolak jika beda kategori (warna) status
+    if (activeItem.status !== overItem.status) return;
     const oldIndex = tugas.findIndex(t => t.id === active.id);
     const newIndex = tugas.findIndex(t => t.id === over.id);
     urutkanTugas(arrayMove(tugas, oldIndex, newIndex));
