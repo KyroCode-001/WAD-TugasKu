@@ -7,6 +7,10 @@ const warnaStrip = { selesai: "bg-emerald-500", berjalan: "bg-amber-500", terlew
 const warnaBadge = { selesai: "bg-emerald-100 text-emerald-700", berjalan: "bg-amber-100 text-amber-700", terlewat: "bg-rose-100 text-rose-700" };
 const labelBadge = { selesai: "Selesai", berjalan: "Berjalan", terlewat: "Terlewat" };
 
+const bulan = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,
+  januari:0,februari:1,maret:2,april:3,mei:4,juni:5,juli:6,agustus:7,september:8,oktober:9,november:10,desember:11,
+  okt:9, ags:7 };
+
 function ikonMatkul(matkul) {
   const m = (matkul || "").toLowerCase();
   if (m.includes("database")) return "🗄️";
@@ -19,10 +23,13 @@ function ikonMatkul(matkul) {
 }
 
 function hariMenuju(deadline) {
-  const bulan = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
-  const [d, mon] = (deadline || "").split(" ");
-  if (!d || bulan[mon] === undefined) return null;
-  const target = new Date(2026, bulan[mon], parseInt(d));
+  const parts = (deadline || "").trim().split(/\s+/);
+  if (parts.length < 2) return null;
+  const d = parseInt(parts[0]);
+  const mon = (parts[1] || "").toLowerCase();
+  const y = parts[2] ? parseInt(parts[2]) : new Date().getFullYear();
+  if (isNaN(d) || bulan[mon] === undefined || isNaN(y)) return null;
+  const target = new Date(y, bulan[mon], d);
   return Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
 }
 
