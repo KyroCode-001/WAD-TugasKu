@@ -33,25 +33,29 @@ function hariMenuju(deadline) {
   return Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
 }
 
-export default function KartuTugas({ tugas }) {
+function tampilDeadline(deadline) {
+  const parts = (deadline || "").trim().split(/\s+/);
+  if (parts.length < 2) return deadline;
+  parts[1] = parts[1].charAt(0).toUpperCase() + parts[1].slice(1).toLowerCase();
+  return parts.join(" ");
+}
+
+export default function KartuTugas({ tugas, lift = false }) {
   const sisa = hariMenuju(tugas.deadline);
   const mendesak = sisa !== null && sisa <= 1 && sisa >= 0;
   const terlewat = sisa !== null && sisa < 0;
   return (
-    <article className={`relative overflow-hidden rounded-xl border p-5 efek-angkat bg-gradient-to-br ${warnaGradient[tugas.status]} hover:shadow-lg transition`}>
+    <article className={`relative overflow-hidden rounded-xl border p-5 bg-gradient-to-br ${warnaGradient[tugas.status]} ${lift ? "efek-angkat hover:shadow-lg" : ""} transition`}>
       <div className={`absolute left-0 top-0 h-full w-1.5 ${warnaStrip[tugas.status]}`} />
       <div className="flex items-start justify-between">
         <span className="text-2xl">{ikonMatkul(tugas.matkul)}</span>
-        <div className="flex items-center gap-2">
-          {mendesak && <span className="rounded-full bg-rose-500 text-white text-xs px-2 py-0.5 animate-pulse">Mendesak</span>}
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${warnaBadge[tugas.status]}`}>{labelBadge[tugas.status]}</span>
-        </div>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${warnaBadge[tugas.status]}`}>{labelBadge[tugas.status]}</span>
       </div>
       <h3 className="mt-3 font-bold text-slate-800">{tugas.judul}</h3>
-      <p className="mt-1 text-sm text-slate-600">{tugas.matkul} · deadline {tugas.deadline}</p>
-      {sisa !== null && (
-        <p className={`mt-2 text-xs font-semibold ${terlewat ? "text-rose-600" : mendesak ? "text-amber-600" : "text-slate-500"}`}>
-          {terlewat ? `Terlewat ${Math.abs(sisa)} hari` : sisa === 0 ? "Hari ini!" : `H-${sisa}`}
+      <p className="mt-1 text-sm text-slate-600">{tugas.matkul} · deadline {tampilDeadline(tugas.deadline)}</p>
+      {!terlewat && sisa !== null && (
+        <p className={`mt-2 text-xs font-semibold ${mendesak ? "text-amber-600" : "text-slate-500"}`}>
+          {sisa === 0 ? "Hari ini!" : `H-${sisa}`}
         </p>
       )}
     </article>

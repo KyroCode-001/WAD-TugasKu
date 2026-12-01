@@ -1,9 +1,13 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
+import { useLayoutEffect } from "react";
 import { Toaster } from "react-hot-toast";
 
 export default function Layout() {
   const link = "no-underline text-slate-600 hover:text-indigo-600";
   const aktif = "text-indigo-600 font-semibold";
+  const location = useLocation();
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
+
   return (
     <>
       <header className="flex items-center justify-between px-8 py-4 bg-white border-b shadow-sm">
