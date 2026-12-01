@@ -19,8 +19,11 @@ export function TugasProvider({ children }) {
     setTugas(prev => prev.filter(t => t.id !== id));
     toast.success("Tugas dihapus");
   }
+   function urutkanTugas(urutanBaru) {
+    setTugas(urutanBaru);
+  }
   return (
-    <TugasContext.Provider value={{ tugas, tambahTugas, ubahStatus, hapusTugas }}>
+     <TugasContext.Provider value={{ tugas, tambahTugas, ubahStatus, hapusTugas, urutkanTugas }}>
       {children}
     </TugasContext.Provider>
   );
