@@ -1,9 +1,11 @@
 import { Link } from "react-router";
 import { useTugas } from "../context/TugasContext.jsx";
+import { useMatkul } from "../context/MatkulContext.jsx";
 import AnimatedNumber from "../components/AnimatedNumber.jsx";
 
 export default function Beranda() {
   const { tugas } = useTugas();
+  const { matkul } = useMatkul();
   function sapaan() {
     const h = new Date().getHours();
     if (h < 11) return "Selamat pagi";
@@ -14,7 +16,7 @@ export default function Beranda() {
   const selesai = tugas.filter(t => t.status === "selesai").length;
   const berjalan = tugas.filter(t => t.status === "berjalan").length;
   const terlewat = tugas.filter(t => t.status === "terlewat").length;
-  const totalMatkul = new Set(tugas.map(t => t.matkul)).size;
+  const totalMatkul = matkul.length;
 
 
   return (
