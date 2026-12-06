@@ -103,8 +103,12 @@ export function TugasProvider({ children }) {
     toast.success("Tugas dihapus");
   }
 
+function gantiNamaMatkul(lama, baru) {
+    setTugas(prev => prev.map(t => (t.matkul === lama ? { ...t, matkul: baru } : t)));
+  }
+
   return (
-    <TugasContext.Provider value={{ tugas, tambahTugas, ubahStatus, ubahDeadline, hapusTugas }}>
+    <TugasContext.Provider value={{ tugas, tambahTugas, ubahStatus, ubahDeadline, hapusTugas, gantiNamaMatkul}}>
       {children}
     </TugasContext.Provider>
   );
