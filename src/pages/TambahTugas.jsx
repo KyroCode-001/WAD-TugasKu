@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { useTugas } from "../context/TugasContext.jsx";
+import { useMatkul } from "../context/MatkulContext.jsx";
+import DropdownWaktu from "../components/DropdownWaktu.jsx";
 
 const bulanList = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Ags","Sep","Okt","Nov","Des"];
 const tahunList = [2026, 2027, 2028, 2029, 2030];
@@ -19,6 +21,7 @@ export default function TambahTugas() {
   const [form, setForm] = useState({ judul: "", matkul: "", hari: init.hari, bulan: init.bulan, tahun: init.tahun });
   const navigate = useNavigate();
   const { tambahTugas } = useTugas();
+  const { matkul } = useMatkul();
 
   function kapital(str) {
     if (!str) return str;
@@ -27,13 +30,12 @@ export default function TambahTugas() {
 
   function submit(e) {
     e.preventDefault();
-    if (!form.judul.trim() || !form.hari || !form.bulan || !form.tahun) return;
+    if (!form.judul.trim() || !form.matkul || !form.hari || !form.bulan || !form.tahun) return;
     const deadline = `${form.hari} ${kapital(form.bulan)} ${form.tahun}`;
     tambahTugas({ judul: form.judul, matkul: form.matkul, deadline });
     navigate("/deadline");
   }
 
-  const selectCls = "w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium shadow-inner focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 outline-none";
 
   return (
     <section className="p-8">
@@ -57,8 +59,12 @@ export default function TambahTugas() {
 
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">Mata Kuliah</label>
-            <input value={form.matkul} onChange={e => setForm({ ...form, matkul: e.target.value })}
-              className="w-full rounded-xl border-2 border-slate-200 px-4 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            <DropdownWaktu
+              value={form.matkul}
+              onChange={nama => setForm({ ...form, matkul: nama })}
+              opsi={matkul.map(m => ({ value: m.nama, label: m.nama }))}
+              placeholder="Pilih Mata Kuliah"
+            />
           </div>
 
           <div>
@@ -66,27 +72,30 @@ export default function TambahTugas() {
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-2">
                 <p className="text-xs font-semibold text-slate-500 mb-1 text-center">Tanggal</p>
-                <select size="5" value={form.hari} onChange={e => setForm({ ...form, hari: e.target.value })} className={selectCls}>
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
-                </select>
+                <DropdownWaktu
+                  value={form.hari}
+                  onChange={v => setForm({ ...form, hari: v })}
+                  opsi={Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
+                  placeholder="Tanggal"
+                />
               </div>
               <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-2">
                 <p className="text-xs font-semibold text-slate-500 mb-1 text-center">Bulan</p>
-                <select size="5" value={form.bulan} onChange={e => setForm({ ...form, bulan: e.target.value })} className={selectCls}>
-                  {bulanList.map(b => (
-                    <option key={b} value={b}>{b}</option>
-                  ))}
-                </select>
+                <DropdownWaktu
+                  value={form.bulan}
+                  onChange={v => setForm({ ...form, bulan: v })}
+                  opsi={bulanList.map(b => ({ value: b, label: b }))}
+                  placeholder="Bulan"
+                />
               </div>
               <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-2">
                 <p className="text-xs font-semibold text-slate-500 mb-1 text-center">Tahun</p>
-                <select size="5" value={form.tahun} onChange={e => setForm({ ...form, tahun: e.target.value })} className={selectCls}>
-                  {tahunList.map(y => (
-                    <option key={y} value={y}>{y}</option>
-                  ))}
-                </select>
+                <DropdownWaktu
+                  value={form.tahun}
+                  onChange={v => setForm({ ...form, tahun: v })}
+                  opsi={tahunList.map(y => ({ value: String(y), label: String(y) }))}
+                  placeholder="Tahun"
+                />
               </div>
             </div>
             <p className="mt-2 text-xs text-slate-400">Default: tanggal hari ini. Ubah lewat daftar di atas.</p>
