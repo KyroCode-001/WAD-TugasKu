@@ -16,7 +16,7 @@ export default function Kalender() {
           <ul className="mt-4 space-y-2">
             {hariUnik.map(d => (
               <li key={d}>
-                <Link to={`/kalender/${encodeURIComponent(d)}`} className="text-indigo-600 font-semibold">{d}</Link>
+                <Link to={`/kalender/${encodeURIComponent(d)}`} className="text-cyan-600 font-semibold">{d}</Link>
                 <span className="text-slate-500"> — {tugas.filter(t => t.deadline === d).length} tugas</span>
               </li>
             ))}
@@ -30,7 +30,7 @@ export default function Kalender() {
               <li key={t.id} className="rounded-xl bg-white border p-3">{t.judul} — {t.matkul} ({t.status})</li>
             ))}
           </ul>
-          <Link to="/kalender" className="mt-4 inline-block text-indigo-600 text-sm">← Kembali ke kalender</Link>
+          <Link to="/kalender" className="mt-4 inline-block text-cyan-600 text-sm">← Kembali ke kalender</Link>
         </>
       )}
     </section>

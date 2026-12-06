@@ -3,8 +3,8 @@ import { useLayoutEffect } from "react";
 import { Toaster } from "react-hot-toast";
 
 export default function Layout() {
-  const link = "no-underline text-slate-600 hover:text-indigo-600";
-  const aktif = "text-indigo-600 font-semibold";
+  const link = "no-underline text-cyan-600 hover:text-cyan-600";
+  const aktif = "text-cyan-600 font-semibold";
   const location = useLocation();
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
 

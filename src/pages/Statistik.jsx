@@ -81,7 +81,7 @@ export default function Statistik() {
             placeholder="Blok"
           />
         </div>
-        <button type="submit" className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-semibold hover:bg-indigo-700">+ Tambah Mata Kuliah</button>
+        <button type="submit" className="rounded-lg bg-cyan-600 text-white px-4 py-2 text-sm font-semibold hover:bg-cyan-700">+ Tambah Mata Kuliah</button>
       </form>
 
       <div className="mt-6 rounded-xl bg-white border p-5">
@@ -113,7 +113,7 @@ export default function Statistik() {
                   <>
                     <span className="font-semibold flex-1">{m.nama}</span>
                     <span className="text-xs text-slate-500">Blok {m.blok}</span>
-                    <button onClick={() => mulaiEdit(m)} className="text-indigo-600 text-xs font-semibold">Ubah</button>
+                    <button onClick={() => mulaiEdit(m)} className="text-cyan-600 text-xs font-semibold">Ubah</button>
                     {!dipakai && (
                       <button onClick={() => hapusMatkul(m.id)} className="text-rose-500 text-xs font-semibold">Hapus</button>
                     )}

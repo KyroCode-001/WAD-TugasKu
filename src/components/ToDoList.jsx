@@ -32,7 +32,7 @@ export default function TodoList() {
           placeholder="Tulis tugas baru..."
           className="flex-1 rounded-lg border px-3 py-1 text-sm"
         />
-        <button onClick={tambah} className="rounded-lg bg-indigo-600 text-white px-4 py-1 text-sm hover:bg-indigo-700">
+        <button onClick={tambah} className="rounded-lg bg-cyan-600 text-white px-4 py-1 text-sm hover:bg-cyan-700">
           Tambah
         </button>
       </div>
