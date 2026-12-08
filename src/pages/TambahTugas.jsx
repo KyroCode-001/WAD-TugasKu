@@ -6,6 +6,7 @@ import DropdownWaktu from "../components/DropdownWaktu.jsx";
 
 const bulanList = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Ags","Sep","Okt","Nov","Des"];
 const tahunList = [2026, 2027, 2028, 2029, 2030];
+const bulanIndex = { Jan:0, Feb:1, Mar:2, Apr:3, Mei:4, Jun:5, Jul:6, Ags:7, Sep:8, Okt:9, Nov:10, Des:11 };
 
 function hariIni() {
   const d = new Date();
@@ -22,6 +23,10 @@ export default function TambahTugas() {
   const navigate = useNavigate();
   const { tambahTugas } = useTugas();
   const { matkul } = useMatkul();
+  const sekarang = new Date();
+  const hariIniObj = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+  const pilihan = new Date(Number(form.tahun), bulanIndex[form.bulan], Number(form.hari));
+  const deadlineLewat = pilihan < hariIniObj;
 
   function kapital(str) {
     if (!str) return str;
@@ -30,7 +35,7 @@ export default function TambahTugas() {
 
   function submit(e) {
     e.preventDefault();
-    if (!form.judul.trim() || !form.matkul || !form.hari || !form.bulan || !form.tahun) return;
+    if (!form.judul.trim() || !form.matkul || !form.hari || !form.bulan || !form.tahun || deadlineLewat) return;
     const deadline = `${form.hari} ${kapital(form.bulan)} ${form.tahun}`;
     tambahTugas({ judul: form.judul, matkul: form.matkul, deadline });
     navigate("/deadline");
@@ -99,9 +104,19 @@ export default function TambahTugas() {
               </div>
             </div>
             <p className="mt-2 text-xs text-slate-400">Default: tanggal hari ini. Ubah lewat daftar di atas.</p>
+             {deadlineLewat && (
+              <p className="mt-2 text-xs font-semibold text-rose-600">
+                Tugas tidak bisa disimpan karena deadline sudah lewat dari hari ini. Pilih tanggal hari ini atau setelahnya.
+              </p>
+            )}
           </div>
 
-          <button type="submit" className="w-full rounded-xl bg-indigo-600 text-white py-3 text-sm font-semibold hover:bg-indigo-700 shadow-sm">
+          <button type="submit" disabled={deadlineLewat}
+            className={`w-full rounded-xl py-3 text-sm font-semibold shadow-sm ${
+              deadlineLewat
+                ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                : "bg-indigo-600 text-white hover:bg-indigo-700"
+            }`}>
             Simpan Tugas
           </button>
         </form>

@@ -9,7 +9,7 @@ const labelBadge = { selesai: "Selesai", berjalan: "Berjalan", terlewat: "Terlew
 
 const bulan = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,
   januari:0,februari:1,maret:2,april:3,mei:4,juni:5,juli:6,agustus:7,september:8,oktober:9,november:10,desember:11,
-  okt:9, ags:7 };
+  okt:9, ags:7, des:11 };
 
 function ikonMatkul(matkul) {
   const m = (matkul || "").toLowerCase();
