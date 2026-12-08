@@ -1,5 +1,5 @@
 import { useParams, useNavigate, Link } from "react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTugas } from "../context/TugasContext.jsx";
 
 const warnaBadge = {
@@ -32,6 +32,12 @@ export default function DetailTugas() {
   const parsed = t ? parseDeadline(t.deadline) : { hari: "1", bulan: "Jan", tahun: "2026" };
   const [edit, setEdit] = useState(false);
   const [dl, setDl] = useState(parsed);
+
+   useEffect(() => {
+    if (!t) return;
+    setEdit(false);
+    setDl(parseDeadline(t.deadline));
+  }, [id]);
 
   if (!t) {
     return (
