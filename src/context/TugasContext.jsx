@@ -22,10 +22,10 @@ function hariMenuju(deadline) {
 
 function normalisasi(t) {
   if (t.manual) return t;
-  if (t.status === "berjalan") {
-    const sisa = hariMenuju(t.deadline);
-    if (sisa !== null && sisa < 0) return { ...t, status: "terlewat" };
-  }
+  const sisa = hariMenuju(t.deadline);
+  if (sisa === null) return t;
+  if (t.status === "berjalan" && sisa < 0) return { ...t, status: "terlewat" };
+  if (t.status === "terlewat" && sisa >= 0) return { ...t, status: "berjalan" };
   return t;
 }
 
