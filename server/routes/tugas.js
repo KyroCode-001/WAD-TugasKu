@@ -1,0 +1,112 @@
+const router = require("express").Router();
+const pool = require("../db");
+const { deadlineLewat, normalisasiStatus } = require("../lib/tanggal");
+
+const SELECT_TUGAS = `
+  SELECT t.id, t.judul, t.matkul_id, m.nama AS matkul,
+         t.status, t.deadline, t.manual
+  FROM tugas t
+  LEFT JOIN matkul m ON m.id = t.matkul_id
+`;
+
+function urutkan(rows) {
+  const prioritas = { berjalan: 0, selesai: 1, terlewat: 2 };
+  return rows.slice().sort((a, b) => {
+    const selisih = prioritas[a.status] - prioritas[b.status];
+    if (selisih !== 0) return selisih;
+    return a.id - b.id;
+  });
+}
+
+// GET semua tugas
+router.get("/", async (req, res) => {
+  try {
+    const hasil = await pool.query(SELECT_TUGAS);
+    res.json(urutkan(hasil.rows));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET satu tugas
+router.get("/:id", async (req, res) => {
+  try {
+    const hasil = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [req.params.id]);
+    if (hasil.rowCount === 0) return res.status(404).json({ error: "Tugas tidak ditemukan" });
+    res.json(hasil.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST tambah tugas
+router.post("/", async (req, res) => {
+  try {
+    const { judul, matkul_id, deadline, status } = req.body;
+    if (!judul || !matkul_id || !deadline) {
+      return res.status(400).json({ error: "judul, matkul_id, dan deadline wajib diisi" });
+    }
+    if (deadlineLewat(deadline)) {
+      return res.status(400).json({ error: "Deadline tidak boleh lewat dari hari ini" });
+    }
+
+    const statusAwal = status || "berjalan";
+    const hasil = await pool.query(
+      `INSERT INTO tugas (judul, matkul_id, deadline, status, manual)
+       VALUES ($1, $2, $3, $4, FALSE)
+       RETURNING id`,
+      [judul, matkul_id, deadline, statusAwal]
+    );
+
+    const lengkap = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [hasil.rows[0].id]);
+    res.status(201).json(lengkap.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT ubah tugas (judul, matkul, deadline, status)
+router.put("/:id", async (req, res) => {
+  try {
+    const lama = await pool.query("SELECT * FROM tugas WHERE id = $1", [req.params.id]);
+    if (lama.rowCount === 0) return res.status(404).json({ error: "Tugas tidak ditemukan" });
+
+    const item = lama.rows[0];
+    const judul = req.body.judul !== undefined ? req.body.judul : item.judul;
+    const matkul_id = req.body.matkul_id !== undefined ? req.body.matkul_id : item.matkul_id;
+    const deadline = req.body.deadline !== undefined ? req.body.deadline : item.deadline;
+
+    let status = req.body.status !== undefined ? req.body.status : item.status;
+    let manual = item.manual;
+    if (req.body.status !== undefined) {
+      manual = true;
+    } else {
+      status = normalisasiStatus(status, deadline, manual);
+    }
+
+    await pool.query(
+      `UPDATE tugas
+       SET judul = $1, matkul_id = $2, deadline = $3, status = $4, manual = $5
+       WHERE id = $6`,
+      [judul, matkul_id, deadline, status, manual, req.params.id]
+    );
+
+    const lengkap = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [req.params.id]);
+    res.json(lengkap.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE hapus tugas
+router.delete("/:id", async (req, res) => {
+  try {
+    const hasil = await pool.query("DELETE FROM tugas WHERE id = $1 RETURNING id", [req.params.id]);
+    if (hasil.rowCount === 0) return res.status(404).json({ error: "Tugas tidak ditemukan" });
+    res.json({ pesan: "Tugas dihapus", id: hasil.rows[0].id });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;
