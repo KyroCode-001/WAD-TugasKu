@@ -1,114 +1,80 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
-import tugasAwal from "../data/tugas.js";
+import { api } from "../services/api";
 
 const prioritas = { berjalan: 0, selesai: 1, terlewat: 2 };
-const STORAGE_KEY = "tugasku_tugas_v1";
 
-const bulan = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,
-  januari:0,februari:1,maret:2,april:3,mei:4,juni:5,juli:6,agustus:7,september:8,oktober:9,november:10,desember:11,
-  okt:9, ags:7, des:11 };
-
-function hariMenuju(deadline) {
-  const parts = (deadline || "").trim().split(/\s+/);
-  if (parts.length < 2) return null;
-  const d = parseInt(parts[0]);
-  const mon = (parts[1] || "").toLowerCase();
-  const y = parts[2] ? parseInt(parts[2]) : new Date().getFullYear();
-  if (isNaN(d) || bulan[mon] === undefined || isNaN(y)) return null;
-  const target = new Date(y, bulan[mon], d);
-  return Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24));
-}
-
-function normalisasi(t) {
-  if (t.manual) return t;
-  const sisa = hariMenuju(t.deadline);
-  if (sisa === null) return t;
-  if (t.status === "berjalan" && sisa < 0) return { ...t, status: "terlewat" };
-  if (t.status === "terlewat" && sisa >= 0) return { ...t, status: "berjalan" };
-  return t;
-}
-
-function loadTugas() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return [...parsed.map(normalisasi)].sort((a, b) => prioritas[a.status] - prioritas[b.status]);
-      }
-    }
-  } catch (e) {}
-  return [...tugasAwal.map(normalisasi)].sort((a, b) => prioritas[a.status] - prioritas[b.status]);
+function urutkan(list) {
+  return [...list].sort((a, b) => {
+    const selisih = prioritas[a.status] - prioritas[b.status];
+    if (selisih !== 0) return selisih;
+    return a.id - b.id;
+  });
 }
 
 const TugasContext = createContext(null);
 
 export function TugasProvider({ children }) {
-  const [tugas, setTugas] = useState(loadTugas);
+  const [tugas, setTugas] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const reloadTugas = useCallback(async () => {
+    try {
+      const data = await api.getTugas();
+      setTugas(urutkan(data));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tugas)); } catch (e) {}
-  }, [tugas]);
+    reloadTugas();
+  }, [reloadTugas]);
 
-  function tambahTugas(bar) {
-    const baru = normalisasi({ id: Date.now(), status: "berjalan", ...bar });
-    setTugas(prev => {
-      const next = [...prev];
-      next.splice(0, 0, baru);
-      return next;
-    });
-    toast.success("Tugas ditambahkan");
-  }
-  function ubahStatus(id, status) {
-    setTugas(prev => {
-      const item = prev.find(t => t.id === id);
-      if (!item) return prev;
-      const without = prev.filter(t => t.id !== id);
-      const updated = normalisasi({ ...item, status, manual: true });
-      let idx;
-      if (updated.status === "berjalan") {
-        idx = 0;
-      } else {
-        idx = without.findIndex(t => prioritas[t.status] > prioritas[updated.status]);
-        if (idx === -1) idx = without.length;
-      }
-      const next = [...without];
-      next.splice(idx, 0, updated);
-      return next;
-    });
-    toast.success("Status diperbarui");
-  }
-  function ubahDeadline(id, deadline) {
-    setTugas(prev => {
-      const item = prev.find(t => t.id === id);
-      if (!item) return prev;
-      const without = prev.filter(t => t.id !== id);
-      const updated = normalisasi({ ...item, deadline });
-      let idx;
-      if (updated.status === "berjalan") {
-        idx = 0;
-      } else {
-        idx = without.findIndex(t => prioritas[t.status] > prioritas[updated.status]);
-        if (idx === -1) idx = without.length;
-      }
-      const next = [...without];
-      next.splice(idx, 0, updated);
-      return next;
-    });
-    toast.success("Deadline diperbarui");
-  }
-  function hapusTugas(id) {
-    setTugas(prev => prev.filter(t => t.id !== id));
-    toast.success("Tugas dihapus");
+  async function tambahTugas(bar) {
+    try {
+      const baru = await api.tambahTugas(bar);
+      setTugas(prev => urutkan([baru, ...prev]));
+      toast.success("Tugas ditambahkan");
+    } catch (err) {
+      toast.error(err.message);
+    }
   }
 
-function gantiNamaMatkul(lama, baru) {
-    setTugas(prev => prev.map(t => (t.matkul === lama ? { ...t, matkul: baru } : t)));
+  async function ubahStatus(id, status) {
+    try {
+      const updated = await api.ubahTugas(id, { status });
+      setTugas(prev => urutkan(prev.map(t => (t.id === id ? updated : t))));
+      toast.success("Status diperbarui");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function ubahDeadline(id, deadline) {
+    try {
+      const updated = await api.ubahTugas(id, { deadline });
+      setTugas(prev => urutkan(prev.map(t => (t.id === id ? updated : t))));
+      toast.success("Deadline diperbarui");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function hapusTugas(id) {
+    try {
+      await api.hapusTugas(id);
+      setTugas(prev => prev.filter(t => t.id !== id));
+      toast.success("Tugas dihapus");
+    } catch (err) {
+      toast.error(err.message);
+    }
   }
 
   return (
-    <TugasContext.Provider value={{ tugas, tambahTugas, ubahStatus, ubahDeadline, hapusTugas, gantiNamaMatkul}}>
+    <TugasContext.Provider value={{ tugas, loading, tambahTugas, ubahStatus, ubahDeadline, hapusTugas, reloadTugas }}>
       {children}
     </TugasContext.Provider>
   );

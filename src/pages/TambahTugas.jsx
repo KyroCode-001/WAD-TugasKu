@@ -19,28 +19,28 @@ function hariIni() {
 
 export default function TambahTugas() {
   const init = hariIni();
-  const [form, setForm] = useState({ judul: "", matkul: "", hari: init.hari, bulan: init.bulan, tahun: init.tahun });
+  const [form, setForm] = useState({ judul: "", matkul_id: "", hari: init.hari, bulan: init.bulan, tahun: init.tahun });
   const navigate = useNavigate();
   const { tambahTugas } = useTugas();
   const { matkul } = useMatkul();
-  const sekarang = new Date();
-  const hariIniObj = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
-  const pilihan = new Date(Number(form.tahun), bulanIndex[form.bulan], Number(form.hari));
-  const deadlineLewat = pilihan < hariIniObj;
 
   function kapital(str) {
     if (!str) return str;
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   }
 
+  const sekarang = new Date();
+  const hariIniObj = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+  const pilihan = new Date(Number(form.tahun), bulanIndex[form.bulan], Number(form.hari));
+  const deadlineLewat = pilihan < hariIniObj;
+
   function submit(e) {
     e.preventDefault();
-    if (!form.judul.trim() || !form.matkul || !form.hari || !form.bulan || !form.tahun || deadlineLewat) return;
+    if (!form.judul.trim() || !form.matkul_id || !form.hari || !form.bulan || !form.tahun || deadlineLewat) return;
     const deadline = `${form.hari} ${kapital(form.bulan)} ${form.tahun}`;
-    tambahTugas({ judul: form.judul, matkul: form.matkul, deadline });
+    tambahTugas({ judul: form.judul, matkul_id: Number(form.matkul_id), deadline });
     navigate("/deadline");
   }
-
 
   return (
     <section className="p-8">
@@ -65,9 +65,9 @@ export default function TambahTugas() {
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">Mata Kuliah</label>
             <DropdownWaktu
-              value={form.matkul}
-              onChange={nama => setForm({ ...form, matkul: nama })}
-              opsi={matkul.map(m => ({ value: m.nama, label: m.nama }))}
+              value={form.matkul_id}
+              onChange={v => setForm({ ...form, matkul_id: v })}
+              opsi={matkul.map(m => ({ value: String(m.id), label: m.nama }))}
               placeholder="Pilih Mata Kuliah"
             />
           </div>
@@ -103,11 +103,13 @@ export default function TambahTugas() {
                 />
               </div>
             </div>
-            <p className="mt-2 text-xs text-slate-400">Default: tanggal hari ini. Ubah lewat daftar di atas.</p>
-             {deadlineLewat && (
+            {deadlineLewat && (
               <p className="mt-2 text-xs font-semibold text-rose-600">
                 Tugas tidak bisa disimpan karena deadline sudah lewat dari hari ini. Pilih tanggal hari ini atau setelahnya.
               </p>
+            )}
+            {!deadlineLewat && (
+              <p className="mt-2 text-xs text-slate-400">Default: tanggal hari ini. Ubah lewat daftar di atas.</p>
             )}
           </div>
 

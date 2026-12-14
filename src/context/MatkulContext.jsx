@@ -1,58 +1,60 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
-import tugasAwal from "../data/tugas.js";
-
-const STORAGE_KEY = "tugasku_matkul_v1";
-
-function seed() {
-  const names = [...new Set(tugasAwal.map(t => t.matkul))];
-  return names.map((nama, i) => ({ id: i + 1, nama, blok: "A" }));
-}
+import { api } from "../services/api";
 
 const MatkulContext = createContext(null);
 
 export function MatkulProvider({ children }) {
-  const [matkul, setMatkul] = useState(() => {
+  const [matkul, setMatkul] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const reloadMatkul = useCallback(async () => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {}
-    return seed();
-  });
+      const data = await api.getMatkul();
+      setMatkul(data);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(matkul)); } catch (e) {}
-  }, [matkul]);
+    reloadMatkul();
+  }, [reloadMatkul]);
 
-  function tambahMatkul(nama, blok) {
-    const bersih = (nama || "").trim();
-    if (!bersih) return;
-    if (matkul.some(m => m.nama.toLowerCase() === bersih.toLowerCase())) {
-      toast.error("Mata kuliah ini sudah ada");
-      return;
+  async function tambahMatkul(nama, blok) {
+    try {
+      const baru = await api.tambahMatkul({ nama, blok });
+      setMatkul(prev => [...prev, baru]);
+      toast.success("Mata kuliah ditambahkan");
+    } catch (err) {
+      toast.error(err.message);
     }
-    setMatkul(prev => [...prev, { id: Date.now(), nama: bersih, blok }]);
-    toast.success("Mata kuliah ditambahkan");
   }
-  function ubahNama(id, namaBaru) {
-    const bersih = (namaBaru || "").trim();
-    if (!bersih) return;
-    setMatkul(prev => prev.map(m => (m.id === id ? { ...m, nama: bersih } : m)));
-    toast.success("Nama mata kuliah diperbarui");
+
+  async function ubahMatkul(id, data) {
+    try {
+      const updated = await api.ubahMatkul(id, data);
+      setMatkul(prev => prev.map(m => (m.id === id ? updated : m)));
+      toast.success("Mata kuliah diperbarui");
+    } catch (err) {
+      toast.error(err.message);
+    }
   }
-  function ubahBlok(id, blok) {
-    setMatkul(prev => prev.map(m => (m.id === id ? { ...m, blok } : m)));
-  }
-  function hapusMatkul(id) {
-    setMatkul(prev => prev.filter(m => m.id !== id));
-    toast.success("Mata kuliah dihapus");
+
+  async function hapusMatkul(id) {
+    try {
+      await api.hapusMatkul(id);
+      setMatkul(prev => prev.filter(m => m.id !== id));
+      toast.success("Mata kuliah dihapus");
+    } catch (err) {
+      toast.error(err.message);
+    }
   }
 
   return (
-    <MatkulContext.Provider value={{ matkul, tambahMatkul, ubahNama, ubahBlok, hapusMatkul }}>
+    <MatkulContext.Provider value={{ matkul, loading, tambahMatkul, ubahMatkul, hapusMatkul, reloadMatkul }}>
       {children}
     </MatkulContext.Provider>
   );

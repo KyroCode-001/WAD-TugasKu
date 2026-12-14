@@ -4,8 +4,8 @@ import { useMatkul } from "../context/MatkulContext.jsx";
 import DropdownWaktu from "../components/DropdownWaktu.jsx";
 
 export default function Statistik() {
-  const { tugas, gantiNamaMatkul } = useTugas();
-  const { matkul, tambahMatkul, ubahNama, ubahBlok, hapusMatkul } = useMatkul();
+  const { tugas, reloadTugas } = useTugas();
+  const { matkul, tambahMatkul, ubahMatkul, hapusMatkul } = useMatkul();
 
   const [namaBaru, setNamaBaru] = useState("");
   const [blokBaru, setBlokBaru] = useState("A");
@@ -22,10 +22,10 @@ export default function Statistik() {
   const blokA = matkul.filter(m => m.blok === "A").length;
   const blokB = matkul.filter(m => m.blok === "B").length;
 
-  function tambah(e) {
+  async function tambah(e) {
     e.preventDefault();
     if (!namaBaru.trim()) return;
-    tambahMatkul(namaBaru, blokBaru);
+    await tambahMatkul(namaBaru, blokBaru);
     setNamaBaru("");
   }
   function mulaiEdit(m) {
@@ -33,11 +33,10 @@ export default function Statistik() {
     setEditNama(m.nama);
     setEditBlok(m.blok);
   }
-  function simpanEdit(m) {
+  async function simpanEdit(m) {
     if (!editNama.trim()) return;
-    if (editNama.trim() !== m.nama) gantiNamaMatkul(m.nama, editNama.trim());
-    ubahNama(m.id, editNama.trim());
-    ubahBlok(m.id, editBlok);
+    await ubahMatkul(m.id, { nama: editNama.trim(), blok: editBlok });
+    await reloadTugas();
     setEditId(null);
   }
 
@@ -81,14 +80,14 @@ export default function Statistik() {
             placeholder="Blok"
           />
         </div>
-        <button type="submit" className="rounded-lg bg-cyan-600 text-white px-4 py-2 text-sm font-semibold hover:bg-cyan-700">+ Tambah Mata Kuliah</button>
+        <button type="submit" className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-semibold hover:bg-indigo-700">+ Tambah Mata Kuliah</button>
       </form>
 
       <div className="mt-6 rounded-xl bg-white border p-5">
         <h3 className="font-bold text-slate-800 mb-3">Daftar Mata Kuliah</h3>
         <ul className="space-y-2">
           {matkul.map(m => {
-            const dipakai = tugas.some(t => t.matkul === m.nama);
+            const dipakai = tugas.some(t => t.matkul_id === m.id);
             return (
               <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm">
                 {editId === m.id ? (
@@ -127,7 +126,7 @@ export default function Statistik() {
       </div>
 
       <div className="mt-6 rounded-xl bg-white border p-5">
-        <h3 className="font-bold mb-2">Tugas per Mata Kuliah</h3>
+        <h3 className="font-bold mb-2">Tugas per Matkul</h3>
         <ul className="space-y-1 text-sm">
           {Object.entries(perMatkul).map(([m, n]) => (
             <li key={m} className="flex justify-between"><span>{m}</span><span className="font-semibold">{n}</span></li>
