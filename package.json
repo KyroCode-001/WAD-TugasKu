@@ -4,6 +4,7 @@
   "version": "3.0.0",
   "scripts": {
     "dev": "vite",
+    "dev:all": "concurrently -n FRONTEND,BACKEND -c cyan,magenta \"npm run dev\" \"npm --prefix server run dev\"",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -15,6 +16,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.1.0",
     "vite": "^8.3.8"
   }
 }
