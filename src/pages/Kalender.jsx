@@ -19,6 +19,13 @@ function keTanggal(deadline) {
   return new Date(tahun, bulan, hari);
 }
 
+function selisihHari(deadline) {
+  const target = keTanggal(deadline);
+  const sekarang = new Date();
+  const hariIni = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+  return Math.round((target - hariIni) / (1000 * 60 * 60 * 24));
+}
+
 export default function Kalender() {
   const { tanggal } = useParams();
   const { tugas } = useTugas();
@@ -32,6 +39,11 @@ export default function Kalender() {
     acc[key].push(d);
     return acc;
   }, {});
+
+  const jumlahMingguIni = hariUnik.filter(d => {
+    const sisa = selisihHari(d);
+    return sisa >= 0 && sisa <= 7;
+  }).length;
 
   const byDate = tanggal ? tugas.filter(t => t.deadline === decodeURIComponent(tanggal)) : [];
 
@@ -57,6 +69,12 @@ export default function Kalender() {
             </div>
           </div>
 
+          {jumlahMingguIni > 0 && (
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[15px] text-amber-800">
+              Ada <span className="font-bold">{jumlahMingguIni}</span> tanggal deadline dalam 7 hari ke depan.
+            </div>
+          )}
+
           <div className="mt-6 space-y-6">
             {Object.entries(kelompokBulan).map(([bulan, daftar]) => (
               <div key={bulan}>
@@ -65,16 +83,35 @@ export default function Kalender() {
                   <span className="text-[13px] text-slate-600">{daftar.length} tanggal</span>
                 </div>
                 <ul className="mt-3 space-y-2">
-                  {daftar.map(d => (
-                    <li key={d} className="flex items-center justify-between rounded-lg bg-white border px-4 py-3">
-                      <Link to={`/kalender/${encodeURIComponent(d)}`} className="text-cyan-700 font-semibold">
-                        {d}
-                      </Link>
-                      <span className="text-[13px] text-slate-600">
-                        {tugas.filter(t => t.deadline === d).length} tugas
-                      </span>
-                    </li>
-                  ))}
+                  {daftar.map(d => {
+                    const sisa = selisihHari(d);
+                    const hariIni = sisa === 0;
+                    const mingguIni = sisa > 0 && sisa <= 7;
+                    return (
+                      <li key={d} className={`flex items-center justify-between rounded-lg border px-4 py-3 ${
+                        hariIni ? "border-cyan-300 bg-cyan-50" : mingguIni ? "border-amber-200 bg-amber-50" : "bg-white"
+                      }`}>
+                        <div className="flex items-center gap-2">
+                          <Link to={`/kalender/${encodeURIComponent(d)}`} className="text-cyan-700 font-semibold">
+                            {d}
+                          </Link>
+                          {hariIni && (
+                            <span className="rounded-full bg-cyan-700 px-2 py-0.5 text-[13px] font-semibold text-white">
+                              Hari ini
+                            </span>
+                          )}
+                          {mingguIni && (
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[13px] font-semibold text-amber-700">
+                              {sisa === 1 ? "Besok" : `${sisa} hari lagi`}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[13px] text-slate-600">
+                          {tugas.filter(t => t.deadline === d).length} tugas
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
