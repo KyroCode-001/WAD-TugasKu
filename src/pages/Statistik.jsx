@@ -46,29 +46,29 @@ export default function Statistik() {
 
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl bg-white border p-5">
-          <p className="text-sm text-slate-500">Selesai / Total</p>
+          <p className="text-[15px] text-slate-600">Selesai / Total</p>
           <p className="text-3xl font-bold text-slate-800">{selesai} / {tugas.length}</p>
           <div className="mt-3 h-2 w-full rounded-full bg-slate-200">
             <div className="h-2 rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${persen}%` }} />
           </div>
-          <p className="mt-1 text-xs text-slate-500">{persen}% selesai</p>
+          <p className="mt-1 text-[13px] text-slate-600">{persen}% selesai</p>
         </div>
         <div className="rounded-xl bg-white border p-5">
-          <p className="text-sm text-slate-500">Total Mata Kuliah</p>
-          <p className="text-3xl font-bold text-cyan-600">{matkul.length}</p>
+          <p className="text-[15px] text-slate-600">Total Mata Kuliah</p>
+          <p className="text-3xl font-bold text-cyan-700">{matkul.length}</p>
         </div>
         <div className="rounded-xl bg-white border p-5">
-          <p className="text-sm text-slate-500">Blok A</p>
-          <p className="text-3xl font-bold text-cyan-600">{blokA}</p>
+          <p className="text-[15px] text-slate-600">Blok A</p>
+          <p className="text-3xl font-bold text-cyan-700">{blokA}</p>
         </div>
         <div className="rounded-xl bg-white border p-5">
-          <p className="text-sm text-slate-500">Blok B</p>
+          <p className="text-[15px] text-slate-600">Blok B</p>
           <p className="text-3xl font-bold text-violet-600">{blokB}</p>
         </div>
       </div>
 
       <form onSubmit={tambah} className="mt-6 flex flex-wrap gap-2">
-        <input value={namaBaru} onChange={e => setNamaBaru(e.target.value)} placeholder="Nama mata kuliah baru" className="flex-1 min-w-56 rounded-lg border px-3 py-2 text-sm" />
+        <input value={namaBaru} onChange={e => setNamaBaru(e.target.value)} placeholder="Nama mata kuliah baru" className="flex-1 min-w-56 rounded-lg border px-3 py-2 text-[15px]" />
         <div className="w-32">
           <DropdownWaktu
             value={blokBaru}
@@ -80,7 +80,7 @@ export default function Statistik() {
             placeholder="Blok"
           />
         </div>
-        <button type="submit" className="rounded-lg bg-cyan-600 text-white px-4 py-2 text-sm font-semibold hover:bg-cyan-700">+ Tambah Mata Kuliah</button>
+        <button type="submit" className="rounded-lg bg-cyan-700 text-white px-4 py-2 text-[15px] font-semibold hover:bg-cyan-800">+ Tambah Mata Kuliah</button>
       </form>
 
       <div className="mt-6 rounded-xl bg-white border p-5">
@@ -89,7 +89,7 @@ export default function Statistik() {
           {matkul.map(m => {
             const dipakai = tugas.some(t => t.matkul_id === m.id);
             return (
-              <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm">
+              <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-[15px]">
                 {editId === m.id ? (
                   <>
                     <input value={editNama} onChange={e => setEditNama(e.target.value)} className="flex-1 min-w-40 rounded-lg border px-3 py-1" />
@@ -105,16 +105,16 @@ export default function Statistik() {
                         padat
                       />
                     </div>
-                    <button onClick={() => simpanEdit(m)} className="rounded-lg bg-emerald-600 text-white px-3 py-1 text-xs">Simpan</button>
-                    <button onClick={() => setEditId(null)} className="rounded-lg bg-slate-100 px-3 py-1 text-xs">Batal</button>
+                    <button onClick={() => simpanEdit(m)} className="rounded-lg bg-emerald-600 text-white px-3 py-1 text-[13px]">Simpan</button>
+                    <button onClick={() => setEditId(null)} className="rounded-lg bg-slate-100 px-3 py-1 text-[13px]">Batal</button>
                   </>
                 ) : (
                   <>
                     <span className="font-semibold flex-1">{m.nama}</span>
-                    <span className="text-xs text-slate-500">Blok {m.blok}</span>
-                    <button onClick={() => mulaiEdit(m)} className="text-cyan-600 text-xs font-semibold">Ubah</button>
+                    <span className="text-[13px] text-slate-600">Blok {m.blok}</span>
+                    <button onClick={() => mulaiEdit(m)} className="text-cyan-700 text-[13px] font-semibold">Ubah</button>
                     {!dipakai && (
-                      <button onClick={() => hapusMatkul(m.id)} className="text-rose-500 text-xs font-semibold">Hapus</button>
+                      <button onClick={() => hapusMatkul(m.id)} className="text-rose-500 text-[13px] font-semibold">Hapus</button>
                     )}
                   </>
                 )}
@@ -122,12 +122,12 @@ export default function Statistik() {
             );
           })}
         </ul>
-        <p className="mt-3 text-xs text-slate-400">Tombol Hapus hanya muncul jika matkul belum dipakai tugas.</p>
+        <p className="mt-3 text-[13px] text-slate-600">Tombol Hapus hanya muncul jika matkul belum dipakai tugas.</p>
       </div>
 
       <div className="mt-6 rounded-xl bg-white border p-5">
         <h3 className="font-bold mb-2">Tugas per Matkul</h3>
-        <ul className="space-y-1 text-sm">
+        <ul className="space-y-1 text-[15px]">
           {Object.entries(perMatkul).map(([m, n]) => (
             <li key={m} className="flex justify-between"><span>{m}</span><span className="font-semibold">{n}</span></li>
           ))}

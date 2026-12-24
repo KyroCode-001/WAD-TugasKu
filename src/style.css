@@ -2,6 +2,7 @@
 
 body {
   font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  line-height: 1.6;
 }
 
 /* 2. Animasi muncul — keyframes adalah bahasa CSS asli */

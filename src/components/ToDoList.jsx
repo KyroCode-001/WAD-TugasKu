@@ -30,9 +30,9 @@ export default function TodoList() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && tambah()}
           placeholder="Tulis tugas baru..."
-          className="flex-1 rounded-lg border px-3 py-1 text-sm"
+          className="flex-1 rounded-lg border px-3 py-1 text-[15px]"
         />
-        <button onClick={tambah} className="rounded-lg bg-cyan-600 text-white px-4 py-1 text-sm hover:bg-cyan-700">
+        <button onClick={tambah} className="rounded-lg bg-cyan-700 text-white px-4 py-1 text-[15px] hover:bg-cyan-800">
           Tambah
         </button>
       </div>
@@ -40,10 +40,10 @@ export default function TodoList() {
         {daftar.map(t => (
           <li key={t.id} className="flex items-center gap-2">
             <input type="checkbox" checked={t.selesai} onChange={() => centang(t.id)} />
-            <span className={t.selesai ? "line-through text-slate-400" : "text-slate-700"}>
+            <span className={t.selesai ? "line-through text-slate-500" : "text-slate-700"}>
               {t.teks}
             </span>
-            <button onClick={() => hapus(t.id)} className="ml-auto text-rose-500 text-sm hover:text-rose-700">✕</button>
+            <button onClick={() => hapus(t.id)} className="ml-auto text-rose-500 text-[15px] hover:text-rose-700">✕</button>
           </li>
         ))}
       </ul>

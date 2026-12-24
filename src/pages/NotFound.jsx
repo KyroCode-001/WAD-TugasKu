@@ -4,8 +4,8 @@ export default function NotFound() {
   return (
     <section className="p-8 text-center">
       <h1 className="text-4xl font-bold text-rose-600">404</h1>
-      <p className="mt-2 text-slate-500">Halaman tidak ditemukan.</p>
-      <Link to="/" className="mt-4 inline-block text-cyan-600">Kembali ke Beranda</Link>
+      <p className="mt-2 text-slate-600">Halaman tidak ditemukan.</p>
+      <Link to="/" className="mt-4 inline-block text-cyan-700">Kembali ke Beranda</Link>
     </section>
   );
 }

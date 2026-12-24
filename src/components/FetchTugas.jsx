@@ -35,7 +35,7 @@ export default function FetchTugas() {
       <h3 className="font-bold text-slate-800 mb-3">Data Tugas (API)</h3>
       <ul className="space-y-2">
         {data.map(t => (
-          <li key={t.id} className="text-sm">
+          <li key={t.id} className="text-[15px]">
             <span className="font-semibold">{t.judul}</span> — {t.matkul} ({t.status})
           </li>
         ))}

@@ -20,10 +20,10 @@ export default function DropdownPilihan({ value, onChange, opsi, placeholder = "
         className={
           padat
             ? "w-full flex items-center justify-between rounded-lg border bg-white px-3 py-1 text-xs shadow-sm outline-none"
-            : "w-full flex items-center justify-between rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 outline-none"
+            : "w-full flex items-center justify-between rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-[15px] shadow-sm focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 outline-none"
         }>
-        <span className={label ? "text-slate-800" : "text-slate-400"}>{label || placeholder}</span>
-        <svg className={padat ? "w-3 h-3 text-slate-500 mr-1" : "w-4 h-4 text-slate-500 mr-3"}
+        <span className={label ? "text-slate-800" : "text-slate-500"}>{label || placeholder}</span>
+        <svg className={padat ? "w-3 h-3 text-slate-600 mr-1" : "w-4 h-4 text-slate-600 mr-3"}
           fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
@@ -37,7 +37,7 @@ export default function DropdownPilihan({ value, onChange, opsi, placeholder = "
             <li key={o.value}>
               <button type="button"
                 onClick={() => { onChange(String(o.value)); setBuka(false); }}
-                className={`w-full text-left hover:bg-cyan-50 ${padat ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm"} ${
+                className={`w-full text-left hover:bg-cyan-50 ${padat ? "px-3 py-1 text-xs" : "px-4 py-2 text-[15px]"} ${
                   String(value) === String(o.value) ? "bg-cyan-100 font-semibold text-cyan-700" : "text-slate-700"
                 }`}>
                 {o.label}
