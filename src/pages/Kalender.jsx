@@ -40,9 +40,16 @@ export default function Kalender() {
     return acc;
   }, {});
 
+  const adaTugasBerjalan = (d) => tugas.some(t => t.deadline === d && t.status === "berjalan");
+
+  const deadlineTerdekat = hariUnik.find(d => {
+    const sisa = selisihHari(d);
+    return sisa >= 0 && adaTugasBerjalan(d);
+  }) || null;
+
   const jumlahMingguIni = hariUnik.filter(d => {
     const sisa = selisihHari(d);
-    return sisa >= 0 && sisa <= 7;
+    return sisa >= 0 && sisa <= 7 && adaTugasBerjalan(d);
   }).length;
 
   const byDate = tanggal ? tugas.filter(t => t.deadline === decodeURIComponent(tanggal)) : [];
@@ -83,7 +90,9 @@ export default function Kalender() {
             </div>
             <div className="rounded-xl bg-white border p-4">
               <p className="text-[15px] text-slate-600">Deadline Terdekat</p>
-              <p className="mt-1 text-lg font-bold text-amber-600">{hariUnik[0] || "-"}</p>
+              <p className={`mt-1 text-lg font-bold ${deadlineTerdekat ? "text-amber-600" : "text-slate-600"}`}>
+                {deadlineTerdekat || "tidak ada"}
+              </p>
             </div>
           </div>
 
