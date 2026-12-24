@@ -32,6 +32,22 @@ export default function Kalender() {
       {!tanggal ? (
         <>
           <p className="mt-2 text-slate-600">Pilih tanggal untuk melihat tugas.</p>
+
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-xl bg-white border p-4">
+              <p className="text-[15px] text-slate-600">Tanggal Deadline</p>
+              <p className="mt-1 text-2xl font-bold text-slate-800">{hariUnik.length}</p>
+            </div>
+            <div className="rounded-xl bg-white border p-4">
+              <p className="text-[15px] text-slate-600">Total Tugas</p>
+              <p className="mt-1 text-2xl font-bold text-cyan-700">{tugas.length}</p>
+            </div>
+            <div className="rounded-xl bg-white border p-4">
+              <p className="text-[15px] text-slate-600">Deadline Terdekat</p>
+              <p className="mt-1 text-lg font-bold text-amber-600">{hariUnik[0] || "-"}</p>
+            </div>
+          </div>
+
           <ul className="mt-4 space-y-2">
             {hariUnik.map(d => (
               <li key={d}>
