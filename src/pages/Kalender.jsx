@@ -1,10 +1,29 @@
 import { useParams, Link } from "react-router";
 import { useTugas } from "../context/TugasContext.jsx";
 
+const BULAN = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+  januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5, juli: 6,
+  agustus: 7, september: 8, oktober: 9, november: 10, desember: 11,
+  okt: 9, ags: 7, des: 11,
+};
+
+function keTanggal(deadline) {
+  const parts = (deadline || "").trim().split(/\s+/);
+  const hari = parseInt(parts[0], 10);
+  const bulan = BULAN[(parts[1] || "").toLowerCase()];
+  const tahun = parseInt(parts[2] || "0", 10);
+  if (Number.isNaN(hari) || bulan === undefined || Number.isNaN(tahun)) {
+    return new Date(8640000000000000);
+  }
+  return new Date(tahun, bulan, hari);
+}
+
 export default function Kalender() {
   const { tanggal } = useParams();
   const { tugas } = useTugas();
-  const hariUnik = [...new Set(tugas.map(t => t.deadline))];
+  const hariUnik = [...new Set(tugas.map(t => t.deadline))]
+    .sort((a, b) => keTanggal(a) - keTanggal(b));
   const byDate = tanggal ? tugas.filter(t => t.deadline === decodeURIComponent(tanggal)) : [];
 
   return (
