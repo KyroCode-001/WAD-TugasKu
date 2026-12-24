@@ -47,6 +47,24 @@ export default function Kalender() {
 
   const byDate = tanggal ? tugas.filter(t => t.deadline === decodeURIComponent(tanggal)) : [];
 
+  if (!tanggal && hariUnik.length === 0) {
+    return (
+      <section className="p-8">
+        <h2 className="text-2xl font-bold text-slate-800">Kalender Deadline</h2>
+        <div className="mt-6 rounded-xl bg-white border p-8 text-center">
+          <p className="text-4xl">🗓️</p>
+          <h3 className="mt-3 text-lg font-bold text-slate-800">Belum ada deadline</h3>
+          <p className="mt-1 text-[15px] text-slate-600">
+            Tambahkan tugas pertamamu supaya tanggal deadline muncul di sini.
+          </p>
+          <Link to="/tugas/baru" className="mt-4 inline-block rounded-lg bg-cyan-700 px-4 py-2 text-[15px] font-semibold text-white no-underline hover:bg-cyan-800">
+            + Tambah Tugas
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="p-8">
       <h2 className="text-2xl font-bold text-slate-800">Kalender Deadline</h2>
@@ -120,11 +138,18 @@ export default function Kalender() {
       ) : (
         <>
           <p className="mt-2 text-slate-600">Tugas deadline {decodeURIComponent(tanggal)}</p>
-          <ul className="mt-4 space-y-2">
-            {byDate.length === 0 ? <li className="text-slate-600">Tidak ada tugas.</li> : byDate.map(t => (
-              <li key={t.id} className="rounded-xl bg-white border p-3">{t.judul} — {t.matkul} ({t.status})</li>
-            ))}
-          </ul>
+          {byDate.length === 0 ? (
+            <div className="mt-4 rounded-xl bg-white border p-6 text-center">
+              <p className="text-2xl">🔎</p>
+              <p className="mt-2 text-[15px] text-slate-600">Tidak ada tugas pada tanggal ini.</p>
+            </div>
+          ) : (
+            <ul className="mt-4 space-y-2">
+              {byDate.map(t => (
+                <li key={t.id} className="rounded-xl bg-white border p-3">{t.judul} — {t.matkul} ({t.status})</li>
+              ))}
+            </ul>
+          )}
           <Link to="/kalender" className="mt-4 inline-block text-cyan-700 text-[15px]">← Kembali ke kalender</Link>
         </>
       )}
