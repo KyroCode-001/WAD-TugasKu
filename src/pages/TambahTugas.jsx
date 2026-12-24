@@ -50,7 +50,7 @@ export default function TambahTugas() {
             <h2 className="text-3xl font-bold text-slate-800">Tambah Tugas Baru</h2>
             <p className="mt-1 text-slate-500">Isi detail tugas dan tentukan deadline-nya.</p>
           </div>
-          <Link to="/deadline" className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-50 hover:text-indigo-600 no-underline">
+          <Link to="/deadline" className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-50 hover:text-cyan-600 no-underline">
             ← Kembali
           </Link>
         </div>
@@ -59,7 +59,7 @@ export default function TambahTugas() {
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">Judul Tugas</label>
             <input value={form.judul} onChange={e => setForm({ ...form, judul: e.target.value })}
-              className="w-full rounded-xl border-2 border-slate-200 px-4 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+              className="w-full rounded-xl border-2 border-slate-200 px-4 py-2.5 text-sm shadow-sm focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 outline-none" />
           </div>
 
           <div>
@@ -117,7 +117,7 @@ export default function TambahTugas() {
             className={`w-full rounded-xl py-3 text-sm font-semibold shadow-sm ${
               deadlineLewat
                 ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                : "bg-indigo-600 text-white hover:bg-indigo-700"
+                : "bg-cyan-600 text-white hover:bg-cyan-700"
             }`}>
             Simpan Tugas
           </button>

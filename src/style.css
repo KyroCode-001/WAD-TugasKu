@@ -17,7 +17,7 @@ body {
 
 /* 4. Warna seleksi teks — sentuhan kecil khas CSS */
 ::selection {
-  background: #c7d2fe;
+  background: #cffafe;
 }
 
 html {

@@ -55,7 +55,7 @@ export default function Statistik() {
         </div>
         <div className="rounded-xl bg-white border p-5">
           <p className="text-sm text-slate-500">Total Mata Kuliah</p>
-          <p className="text-3xl font-bold text-indigo-600">{matkul.length}</p>
+          <p className="text-3xl font-bold text-cyan-600">{matkul.length}</p>
         </div>
         <div className="rounded-xl bg-white border p-5">
           <p className="text-sm text-slate-500">Blok A</p>
@@ -80,7 +80,7 @@ export default function Statistik() {
             placeholder="Blok"
           />
         </div>
-        <button type="submit" className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-semibold hover:bg-indigo-700">+ Tambah Mata Kuliah</button>
+        <button type="submit" className="rounded-lg bg-cyan-600 text-white px-4 py-2 text-sm font-semibold hover:bg-cyan-700">+ Tambah Mata Kuliah</button>
       </form>
 
       <div className="mt-6 rounded-xl bg-white border p-5">
