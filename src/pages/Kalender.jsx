@@ -24,6 +24,15 @@ export default function Kalender() {
   const { tugas } = useTugas();
   const hariUnik = [...new Set(tugas.map(t => t.deadline))]
     .sort((a, b) => keTanggal(a) - keTanggal(b));
+
+  const kelompokBulan = hariUnik.reduce((acc, d) => {
+    const parts = d.trim().split(/\s+/);
+    const key = `${parts[1] || "-"} ${parts[2] || ""}`.trim();
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(d);
+    return acc;
+  }, {});
+
   const byDate = tanggal ? tugas.filter(t => t.deadline === decodeURIComponent(tanggal)) : [];
 
   return (
@@ -48,14 +57,28 @@ export default function Kalender() {
             </div>
           </div>
 
-          <ul className="mt-4 space-y-2">
-            {hariUnik.map(d => (
-              <li key={d}>
-                <Link to={`/kalender/${encodeURIComponent(d)}`} className="text-cyan-700 font-semibold">{d}</Link>
-                <span className="text-slate-600"> — {tugas.filter(t => t.deadline === d).length} tugas</span>
-              </li>
+          <div className="mt-6 space-y-6">
+            {Object.entries(kelompokBulan).map(([bulan, daftar]) => (
+              <div key={bulan}>
+                <div className="flex items-end justify-between border-b border-slate-200 pb-2">
+                  <h3 className="text-lg font-bold text-slate-800">{bulan}</h3>
+                  <span className="text-[13px] text-slate-600">{daftar.length} tanggal</span>
+                </div>
+                <ul className="mt-3 space-y-2">
+                  {daftar.map(d => (
+                    <li key={d} className="flex items-center justify-between rounded-lg bg-white border px-4 py-3">
+                      <Link to={`/kalender/${encodeURIComponent(d)}`} className="text-cyan-700 font-semibold">
+                        {d}
+                      </Link>
+                      <span className="text-[13px] text-slate-600">
+                        {tugas.filter(t => t.deadline === d).length} tugas
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </>
       ) : (
         <>
