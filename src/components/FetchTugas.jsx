@@ -22,7 +22,7 @@ export default function FetchTugas() {
   if (error) return <p className="text-rose-600">Error: {error}</p>;
 
   if (data === null) return (
-    <div className="rounded-xl bg-white border p-5 efek-angkat animate-pulse space-y-3">
+    <div className="rounded-xl bg-white border p-5 animate-pulse space-y-3">
       <div className="h-4 bg-slate-200 rounded w-1/2" />
       <div className="h-3 bg-slate-200 rounded w-full" />
       <div className="h-3 bg-slate-200 rounded w-5/6" />
@@ -31,7 +31,7 @@ export default function FetchTugas() {
   );
 
   return (
-    <div className="rounded-xl bg-white border p-5 efek-angkat">
+    <div className="rounded-xl bg-white border p-5">
       <h3 className="font-bold text-slate-800 mb-3">Data Tugas (API)</h3>
       <ul className="space-y-2">
         {data.map(t => (

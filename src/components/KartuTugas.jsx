@@ -40,12 +40,12 @@ function tampilDeadline(deadline) {
   return parts.join(" ");
 }
 
-export default function KartuTugas({ tugas, lift = false }) {
+export default function KartuTugas({ tugas }) {
   const sisa = hariMenuju(tugas.deadline);
   const mendesak = sisa !== null && sisa <= 1 && sisa >= 0;
   const terlewat = sisa !== null && sisa < 0;
   return (
-    <article className={`relative overflow-hidden rounded-xl border p-5 bg-gradient-to-br ${warnaGradient[tugas.status]} ${lift ? "efek-angkat hover:shadow-lg" : ""} transition`}>
+    <article className={`relative overflow-hidden rounded-xl border p-5 bg-gradient-to-br ${warnaGradient[tugas.status]}`}>
       <div className={`absolute left-0 top-0 h-full w-1.5 ${warnaStrip[tugas.status]}`} />
       <div className="flex items-start justify-between">
         <span className="text-2xl">{ikonMatkul(tugas.matkul)}</span>

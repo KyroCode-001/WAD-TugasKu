@@ -45,7 +45,7 @@ export default function Statistik() {
       <h2 className="text-2xl font-bold text-slate-800">Statistik & Progress</h2>
 
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-white border p-5 efek-angkat">
+        <div className="rounded-xl bg-white border p-5">
           <p className="text-sm text-slate-500">Selesai / Total</p>
           <p className="text-3xl font-bold text-slate-800">{selesai} / {tugas.length}</p>
           <div className="mt-3 h-2 w-full rounded-full bg-slate-200">
@@ -53,15 +53,15 @@ export default function Statistik() {
           </div>
           <p className="mt-1 text-xs text-slate-500">{persen}% selesai</p>
         </div>
-        <div className="rounded-xl bg-white border p-5 efek-angkat">
+        <div className="rounded-xl bg-white border p-5">
           <p className="text-sm text-slate-500">Total Mata Kuliah</p>
           <p className="text-3xl font-bold text-indigo-600">{matkul.length}</p>
         </div>
-        <div className="rounded-xl bg-white border p-5 efek-angkat">
+        <div className="rounded-xl bg-white border p-5">
           <p className="text-sm text-slate-500">Blok A</p>
           <p className="text-3xl font-bold text-cyan-600">{blokA}</p>
         </div>
-        <div className="rounded-xl bg-white border p-5 efek-angkat">
+        <div className="rounded-xl bg-white border p-5">
           <p className="text-sm text-slate-500">Blok B</p>
           <p className="text-3xl font-bold text-violet-600">{blokB}</p>
         </div>

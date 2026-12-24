@@ -4,7 +4,7 @@ export default function Counter() {
   const [hitungan, setHitungan] = useState(8);
 
   return (
-    <div className="rounded-xl bg-white border p-5 efek-angkat text-center">
+    <div className="rounded-xl bg-white border p-5 text-center">
       <p className="text-sm text-slate-500">Total tugas (klik untuk mengubah)</p>
       <p className="text-3xl font-bold text-slate-800">{hitungan}</p>
       <div className="mt-3 flex gap-2 justify-center">

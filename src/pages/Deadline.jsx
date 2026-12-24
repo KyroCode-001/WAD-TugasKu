@@ -23,7 +23,7 @@ export default function Deadline() {
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tugas.map(t => (
           <Link key={t.id} to={`/tugas/${t.id}`} className="no-underline" onClick={(e) => { if (e.target.closest("select")) e.preventDefault(); }}>
-            <KartuTugas tugas={t} lift />
+            <KartuTugas tugas={t} />
           </Link>
         ))}
       </div>

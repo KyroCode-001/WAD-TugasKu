@@ -22,7 +22,7 @@ export default function TodoList() {
   }
 
   return (
-    <div className="rounded-xl bg-white border p-5 efek-angkat">
+    <div className="rounded-xl bg-white border p-5">
       <h3 className="font-bold text-slate-800 mb-3">To-Do List Interaktif</h3>
       <div className="flex gap-2 mb-4">
         <input

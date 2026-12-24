@@ -13,7 +13,7 @@ export default function Arsip() {
       ) : (
         <ul className="mt-4 space-y-2">
           {selesai.map(t => (
-            <li key={t.id} className="rounded-xl bg-white border p-4 efek-angkat">
+            <li key={t.id} className="rounded-xl bg-white border p-4">
               <Link to={`/tugas/${t.id}`} className="font-bold text-slate-800 no-underline">{t.judul}</Link>
               <p className="text-sm text-slate-500">{t.matkul} · {t.deadline}</p>
             </li>

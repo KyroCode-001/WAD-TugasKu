@@ -11,7 +11,7 @@ export default function Tips() {
       <p className="mt-1 text-slate-500">Kebiasaan kecil penjaga deadline.</p>
       <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
         {tips.map(t => (
-          <article key={t.judul} className="rounded-xl bg-white border p-5 efek-angkat">
+          <article key={t.judul} className="rounded-xl bg-white border p-5">
             <p className="text-3xl">{t.icon}</p>
             <h3 className="mt-2 font-bold text-slate-800">{t.judul}</h3>
             <p className="mt-1 text-sm text-slate-500">{t.desc}</p>
