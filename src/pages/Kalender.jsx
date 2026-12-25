@@ -54,6 +54,12 @@ export default function Kalender() {
 
   const byDate = tanggal ? tugas.filter(t => t.deadline === decodeURIComponent(tanggal)) : [];
 
+  const ringkasanTanggal = {
+    selesai: byDate.filter(t => t.status === "selesai").length,
+    berjalan: byDate.filter(t => t.status === "berjalan").length,
+    terlewat: byDate.filter(t => t.status === "terlewat").length,
+  };
+
   if (!tanggal && hariUnik.length === 0) {
     return (
       <section className="p-8">
@@ -151,6 +157,21 @@ export default function Kalender() {
             <p className="mt-1 text-[15px] text-slate-600">
               {byDate.length} tugas pada tanggal ini
             </p>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            <div className="rounded-xl bg-white border p-4">
+              <p className="text-[13px] text-slate-600">Selesai</p>
+              <p className="mt-1 text-2xl font-bold text-emerald-600">{ringkasanTanggal.selesai}</p>
+            </div>
+            <div className="rounded-xl bg-white border p-4">
+              <p className="text-[13px] text-slate-600">Berjalan</p>
+              <p className="mt-1 text-2xl font-bold text-amber-600">{ringkasanTanggal.berjalan}</p>
+            </div>
+            <div className="rounded-xl bg-white border p-4">
+              <p className="text-[13px] text-slate-600">Terlewat</p>
+              <p className="mt-1 text-2xl font-bold text-rose-600">{ringkasanTanggal.terlewat}</p>
+            </div>
           </div>
           {byDate.length === 0 ? (
             <div className="mt-4 rounded-xl bg-white border p-6 text-center">
