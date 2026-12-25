@@ -191,7 +191,7 @@ export default function Kalender() {
               <p className="mt-2 text-[15px] text-slate-600">Tidak ada tugas pada tanggal ini.</p>
             </div>
           ) : (
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               {byDate.map(t => (
                 <article key={t.id} className="rounded-xl bg-white border p-5">
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${WARNA_BADGE[t.status]}`}>
