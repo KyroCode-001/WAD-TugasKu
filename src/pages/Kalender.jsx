@@ -72,6 +72,23 @@ export default function Kalender() {
     terlewat: byDate.filter(t => t.status === "terlewat").length,
   };
 
+  const sisaDetail = tanggal ? selisihHari(decodeURIComponent(tanggal)) : null;
+  const labelJarak = sisaDetail === null
+    ? ""
+    : sisaDetail === 0
+      ? "Hari ini"
+      : sisaDetail === 1
+        ? "Besok"
+        : sisaDetail > 1
+          ? `${sisaDetail} hari lagi`
+          : `Sudah lewat ${Math.abs(sisaDetail)} hari`;
+
+  const warnaJarak = sisaDetail === 0
+    ? "bg-cyan-50 text-cyan-700"
+    : sisaDetail > 0
+      ? "bg-amber-50 text-amber-700"
+      : "bg-rose-50 text-rose-700";
+
   if (!tanggal && hariUnik.length === 0) {
     return (
       <section className="p-8">
@@ -165,7 +182,14 @@ export default function Kalender() {
       ) : (
         <>
           <div className="mt-4">
-            <h3 className="text-2xl font-bold text-slate-800">{decodeURIComponent(tanggal)}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-2xl font-bold text-slate-800">{decodeURIComponent(tanggal)}</h3>
+              {labelJarak && (
+                <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${warnaJarak}`}>
+                  {labelJarak}
+                </span>
+              )}
+            </div>
             <p className="mt-1 text-[15px] text-slate-600">
               {byDate.length} tugas pada tanggal ini
             </p>
