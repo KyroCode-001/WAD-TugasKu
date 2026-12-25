@@ -221,7 +221,9 @@ export default function Kalender() {
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${WARNA_BADGE[t.status]}`}>
                     {LABEL_BADGE[t.status]}
                   </span>
-                  <h4 className="mt-3 text-lg font-bold text-slate-800">{t.judul}</h4>
+                  <Link to={`/tugas/${t.id}`} className="mt-3 block no-underline">
+                    <h4 className="text-lg font-bold text-slate-800 hover:text-cyan-700">{t.judul}</h4>
+                  </Link>
                   <p className="mt-1 text-[15px] text-slate-600">{t.matkul}</p>
                 </article>
               ))}
