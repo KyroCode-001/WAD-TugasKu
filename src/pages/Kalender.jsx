@@ -8,6 +8,18 @@ const BULAN = {
   okt: 9, ags: 7, des: 11,
 };
 
+const WARNA_BADGE = {
+  selesai: "bg-emerald-100 text-emerald-700",
+  berjalan: "bg-amber-100 text-amber-700",
+  terlewat: "bg-rose-100 text-rose-700",
+};
+
+const LABEL_BADGE = {
+  selesai: "Selesai",
+  berjalan: "Berjalan",
+  terlewat: "Terlewat",
+};
+
 function keTanggal(deadline) {
   const parts = (deadline || "").trim().split(/\s+/);
   const hari = parseInt(parts[0], 10);
@@ -179,11 +191,17 @@ export default function Kalender() {
               <p className="mt-2 text-[15px] text-slate-600">Tidak ada tugas pada tanggal ini.</p>
             </div>
           ) : (
-            <ul className="mt-4 space-y-2">
+            <div className="mt-4 space-y-3">
               {byDate.map(t => (
-                <li key={t.id} className="rounded-xl bg-white border p-3">{t.judul} — {t.matkul} ({t.status})</li>
+                <article key={t.id} className="rounded-xl bg-white border p-5">
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${WARNA_BADGE[t.status]}`}>
+                    {LABEL_BADGE[t.status]}
+                  </span>
+                  <h4 className="mt-3 text-lg font-bold text-slate-800">{t.judul}</h4>
+                  <p className="mt-1 text-[15px] text-slate-600">{t.matkul}</p>
+                </article>
               ))}
-            </ul>
+            </div>
           )}
           <Link to="/kalender" className="mt-4 inline-block text-cyan-700 text-[15px]">← Kembali ke kalender</Link>
         </>
