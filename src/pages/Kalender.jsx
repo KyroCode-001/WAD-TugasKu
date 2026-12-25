@@ -181,6 +181,10 @@ export default function Kalender() {
         </>
       ) : (
         <>
+          <Link to="/kalender" className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-[15px] font-semibold text-slate-600 shadow-sm hover:bg-slate-50 hover:text-cyan-700 no-underline">
+            ← Kembali ke Kalender
+          </Link>
+
           <div className="mt-4">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-2xl font-bold text-slate-800">{decodeURIComponent(tanggal)}</h3>
@@ -229,7 +233,6 @@ export default function Kalender() {
               ))}
             </div>
           )}
-          <Link to="/kalender" className="mt-4 inline-block text-cyan-700 text-[15px]">← Kembali ke kalender</Link>
         </>
       )}
     </section>
