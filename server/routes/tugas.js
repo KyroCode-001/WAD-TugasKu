@@ -78,11 +78,10 @@ router.put("/:id", async (req, res) => {
 
     let status = req.body.status !== undefined ? req.body.status : item.status;
     let manual = item.manual;
-    if (req.body.status !== undefined) {
+    if (req.body.status !== undefined && req.body.status !== item.status) {
       manual = true;
-    } else {
-      status = normalisasiStatus(status, deadline, manual);
     }
+    status = normalisasiStatus(status, deadline, manual);
 
     await pool.query(
       `UPDATE tugas
