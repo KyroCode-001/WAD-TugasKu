@@ -23,7 +23,7 @@ export default function Beranda() {
   return (
     <section className="p-8 animasi-muncul">
       <p className="text-lg font-semibold text-slate-700">{sapaan()}, Irsyad 👋</p>
-      <h1 className="text-4xl font-bold text-cyan-500">Semua tugas, di satu layar.</h1>
+      <h1 className="text-4xl font-bold text-cyan-700">Semua tugas, di satu layar.</h1>
       <p className="mt-2 text-slate-600">Tabel pemantau tugas dan deadline mata kuliah prodi Computer Science — biar tidak ada lagi yang diingat 2 jam sebelum dikumpulkan.</p>
       <div className="mt-8 flex flex-wrap gap-4">
         <div className="w-44 rounded-xl bg-white border p-4">
@@ -33,7 +33,7 @@ export default function Beranda() {
 
         <div className="w-44 rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Total Mata Kuliah</p>
-          <p className="text-3xl font-bold text-blue-400">{memuat ? "—" : <AnimatedNumber value={totalMatkul} />}</p>
+          <p className="text-3xl font-bold text-cyan-700">{memuat ? "-" : <AnimatedNumber value={totalMatkul} />}</p>
         </div>
 
         <div className="w-44 rounded-xl bg-white border p-4">
