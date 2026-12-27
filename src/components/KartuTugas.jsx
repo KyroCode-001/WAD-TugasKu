@@ -42,7 +42,7 @@ function tampilDeadline(deadline) {
 
 export default function KartuTugas({ tugas }) {
   const sisa = hariMenuju(tugas.deadline);
-  const mendesak = sisa !== null && sisa <= 1 && sisa >= 0;
+  const mendesak = tugas.status === "berjalan" && sisa !== null && sisa <= 1 && sisa >= 0;
   const terlewat = sisa !== null && sisa < 0;
   return (
     <article className={`relative overflow-hidden rounded-xl border p-5 bg-gradient-to-br ${warnaGradient[tugas.status]}`}>
@@ -53,7 +53,7 @@ export default function KartuTugas({ tugas }) {
       </div>
       <h3 className="mt-3 font-bold text-slate-800">{tugas.judul}</h3>
       <p className="mt-1 text-[15px] text-slate-600">{tugas.matkul} · deadline {tampilDeadline(tugas.deadline)}</p>
-      {!terlewat && sisa !== null && (
+      {tugas.status === "berjalan" && !terlewat && sisa !== null && (
         <p className={`mt-2 text-[13px] font-semibold ${mendesak ? "text-amber-600" : "text-slate-600"}`}>
           {sisa === 0 ? "Hari ini!" : `H-${sisa}`}
         </p>
