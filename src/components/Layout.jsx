@@ -22,6 +22,7 @@ export default function Layout() {
             <li><NavLink to="/statistik" className={({ isActive }) => (isActive ? aktif : link)}>Statistik</NavLink></li>
             <li><NavLink to="/arsip" className={({ isActive }) => (isActive ? aktif : link)}>Arsip</NavLink></li>
             <li><NavLink to="/tips" className={({ isActive }) => (isActive ? aktif : link)}>Tips</NavLink></li>
+            <li><NavLink to="/latihan" className={({ isActive }) => (isActive ? aktif : link)}>Latihan</NavLink></li>
           </ul>
         </nav>
       </header>

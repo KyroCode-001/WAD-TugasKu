@@ -8,6 +8,7 @@ import Kalender from "./pages/Kalender.jsx";
 import Statistik from "./pages/Statistik.jsx";
 import Arsip from "./pages/Arsip.jsx";
 import Tips from "./pages/Tips.jsx";
+import Latihan from "./pages/Latihan.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/statistik" element={<Statistik />} />
         <Route path="/arsip" element={<Arsip />} />
         <Route path="/tips" element={<Tips />} />
+        <Route path="/latihan" element={<Latihan />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
