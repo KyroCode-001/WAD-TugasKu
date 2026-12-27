@@ -9,6 +9,8 @@ const BULAN = {
   okt: 9, ags: 7, des: 11,
 };
 
+const NAMA_BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+
 const WARNA_BADGE = {
   selesai: "bg-emerald-100 text-emerald-700",
   berjalan: "bg-amber-100 text-amber-700",
@@ -41,8 +43,9 @@ function selisihHari(deadline) {
 
 function bagianDeadline(deadline) {
   const parts = (deadline || "").trim().split(/\s+/);
+  const indeks = BULAN[(parts[1] || "").toLowerCase()];
   return {
-    bulan: parts[1] || "",
+    bulan: indeks === undefined ? "" : NAMA_BULAN[indeks],
     tahun: parts[2] || "",
   };
 }
