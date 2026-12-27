@@ -97,6 +97,11 @@ export default function Kalender() {
     });
   });
 
+  const tahunAktif = tahunUrut.includes(tahunBuka) ? tahunBuka : tahunUrut[0];
+  const bulanAktif = tahunAktif && bulanUrut[tahunAktif]?.includes(bulanBuka)
+    ? bulanBuka
+    : (tahunAktif ? bulanUrut[tahunAktif]?.[0] : null);
+
   useEffect(() => {
     if (tugas.length === 0) {
       setTahunBuka(null);
@@ -167,7 +172,7 @@ export default function Kalender() {
 
       <div className="mt-6 space-y-3">
         {tahunUrut.map(tahun => {
-          const tahunTerbuka = tahunBuka === tahun;
+          const tahunTerbuka = tahunAktif === tahun;
           const totalTahun = Object.values(kelompok[tahun])
             .reduce((total, daftar) => total + daftar.length, 0);
 
@@ -188,7 +193,7 @@ export default function Kalender() {
               {tahunTerbuka && (
                 <div className="border-t border-slate-200 p-4 space-y-3">
                   {bulanUrut[tahun].map(bulan => {
-                    const bulanTerbuka = bulanBuka === bulan;
+                    const bulanTerbuka = bulanAktif === bulan;
                     const daftarTugas = kelompok[tahun][bulan];
 
                     return (
