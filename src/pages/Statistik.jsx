@@ -18,7 +18,7 @@ export default function Statistik() {
     return acc;
   }, {});
   const selesai = tugas.filter(t => t.status === "selesai").length;
-  const persen = tugas.length ? Math.round((selesai / tugas.length) * 100) : 0;
+  const persen = tugas.length ? Math.round((selesai / tugas.length) * 1000) / 10 : 0;
   const blokA = matkul.filter(m => m.blok === "A").length;
   const blokB = matkul.filter(m => m.blok === "B").length;
   const memuat = loading || loadingMatkul;
