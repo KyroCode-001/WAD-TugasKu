@@ -18,11 +18,18 @@ function urutkan(rows) {
   });
 }
 
+function normalisasiBaris(rows) {
+  return rows.map(t => ({
+    ...t,
+    status: normalisasiStatus(t.status, t.deadline, t.manual),
+  }));
+}
+
 // GET semua tugas
 router.get("/", async (req, res) => {
   try {
     const hasil = await pool.query(SELECT_TUGAS);
-    res.json(urutkan(hasil.rows));
+    res.json(urutkan(normalisasiBaris(hasil.rows)));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -33,7 +40,7 @@ router.get("/:id", async (req, res) => {
   try {
     const hasil = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [req.params.id]);
     if (hasil.rowCount === 0) return res.status(404).json({ error: "Tugas tidak ditemukan" });
-    res.json(hasil.rows[0]);
+    res.json(normalisasiBaris(hasil.rows)[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
