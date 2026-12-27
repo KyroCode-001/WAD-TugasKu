@@ -4,8 +4,8 @@ import { useMatkul } from "../context/MatkulContext.jsx";
 import DropdownWaktu from "../components/DropdownWaktu.jsx";
 
 export default function Statistik() {
-  const { tugas, reloadTugas } = useTugas();
-  const { matkul, tambahMatkul, ubahMatkul, hapusMatkul } = useMatkul();
+  const { tugas, reloadTugas, loading } = useTugas();
+  const { matkul, loading: loadingMatkul, tambahMatkul, ubahMatkul, hapusMatkul } = useMatkul();
 
   const [namaBaru, setNamaBaru] = useState("");
   const [blokBaru, setBlokBaru] = useState("A");
@@ -21,6 +21,7 @@ export default function Statistik() {
   const persen = tugas.length ? Math.round((selesai / tugas.length) * 100) : 0;
   const blokA = matkul.filter(m => m.blok === "A").length;
   const blokB = matkul.filter(m => m.blok === "B").length;
+  const memuat = loading || loadingMatkul;
 
   async function tambah(e) {
     e.preventDefault();
@@ -47,23 +48,23 @@ export default function Statistik() {
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl bg-white border p-5">
           <p className="text-[15px] text-slate-600">Selesai / Total</p>
-          <p className="text-3xl font-bold text-slate-800">{selesai} / {tugas.length}</p>
+          <p className="text-3xl font-bold text-slate-800">{memuat ? "—" : `${selesai} / ${tugas.length}`}</p>
           <div className="mt-3 h-2 w-full rounded-full bg-slate-200">
-            <div className="h-2 rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${persen}%` }} />
+            <div className="h-2 rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${memuat ? 0 : persen}%` }} />
           </div>
-          <p className="mt-1 text-[13px] text-slate-600">{persen}% selesai</p>
+          <p className="mt-1 text-[13px] text-slate-600">{memuat ? "Memuat..." : `${persen}% selesai`}</p>
         </div>
         <div className="rounded-xl bg-white border p-5">
           <p className="text-[15px] text-slate-600">Total Mata Kuliah</p>
-          <p className="text-3xl font-bold text-cyan-700">{matkul.length}</p>
+          <p className="text-3xl font-bold text-cyan-700">{memuat ? "—" : matkul.length}</p>
         </div>
         <div className="rounded-xl bg-white border p-5">
           <p className="text-[15px] text-slate-600">Blok A</p>
-          <p className="text-3xl font-bold text-cyan-700">{blokA}</p>
+          <p className="text-3xl font-bold text-cyan-700">{memuat ? "—" : blokA}</p>
         </div>
         <div className="rounded-xl bg-white border p-5">
           <p className="text-[15px] text-slate-600">Blok B</p>
-          <p className="text-3xl font-bold text-violet-600">{blokB}</p>
+          <p className="text-3xl font-bold text-violet-600">{memuat ? "—" : blokB}</p>
         </div>
       </div>
 

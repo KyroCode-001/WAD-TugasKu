@@ -4,8 +4,8 @@ import { useMatkul } from "../context/MatkulContext.jsx";
 import AnimatedNumber from "../components/AnimatedNumber.jsx";
 
 export default function Beranda() {
-  const { tugas } = useTugas();
-  const { matkul } = useMatkul();
+  const { tugas, loading } = useTugas();
+  const { matkul, loading: loadingMatkul } = useMatkul();
   function sapaan() {
     const h = new Date().getHours();
     if (h < 11) return "Selamat pagi";
@@ -17,6 +17,7 @@ export default function Beranda() {
   const berjalan = tugas.filter(t => t.status === "berjalan").length;
   const terlewat = tugas.filter(t => t.status === "terlewat").length;
   const totalMatkul = matkul.length;
+  const memuat = loading || loadingMatkul;
 
 
   return (
@@ -27,27 +28,27 @@ export default function Beranda() {
       <div className="mt-8 flex flex-wrap gap-4">
         <div className="w-44 rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Total Tugas</p>
-          <p className="text-3xl font-bold text-slate-800"><AnimatedNumber value={tugas.length} /></p>
+          <p className="text-3xl font-bold text-slate-800">{memuat ? "—" : <AnimatedNumber value={tugas.length} />}</p>
         </div>
 
         <div className="w-44 rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Total Mata Kuliah</p>
-          <p className="text-3xl font-bold text-blue-400"><AnimatedNumber value={totalMatkul} /></p>
+          <p className="text-3xl font-bold text-blue-400">{memuat ? "—" : <AnimatedNumber value={totalMatkul} />}</p>
         </div>
 
         <div className="w-44 rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Selesai</p>
-          <p className="text-3xl font-bold text-emerald-600"><AnimatedNumber value={selesai} /></p>
+          <p className="text-3xl font-bold text-emerald-600">{memuat ? "—" : <AnimatedNumber value={selesai} />}</p>
         </div>
 
         <div className="w-44 rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Berjalan</p>
-          <p className="text-3xl font-bold text-amber-500"><AnimatedNumber value={berjalan} /></p>
+          <p className="text-3xl font-bold text-amber-500">{memuat ? "—" : <AnimatedNumber value={berjalan} />}</p>
         </div>
 
         <div className="w-44 rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Terlewat</p>
-          <p className="text-3xl font-bold text-rose-600"><AnimatedNumber value={terlewat} /></p>
+          <p className="text-3xl font-bold text-rose-600">{memuat ? "—" : <AnimatedNumber value={terlewat} />}</p>
         </div>
       </div>
       <div className="mt-6">
