@@ -52,10 +52,16 @@ export default function Kalender() {
   const [tahunBuka, setTahunBuka] = useState(null);
   const [bulanBuka, setBulanBuka] = useState(null);
 
-  const hariUnik = [...new Set(tugas.map(t => t.deadline))]
+  const tugasValid = tugas.filter(t => {
+    const { bulan, tahun } = bagianDeadline(t.deadline);
+    const nomorTahun = parseInt(tahun, 10);
+    return Boolean(bulan) && !Number.isNaN(nomorTahun) && nomorTahun >= 2026;
+  });
+
+  const hariUnik = [...new Set(tugasValid.map(t => t.deadline))]
     .sort((a, b) => keTanggal(a) - keTanggal(b));
 
-  const adaTugasBerjalan = (d) => tugas.some(t => t.deadline === d && t.status === "berjalan");
+  const adaTugasBerjalan = (d) => tugasValid.some(t => t.deadline === d && t.status === "berjalan");
 
   const deadlineTerdekat = hariUnik.find(d => {
     const sisa = selisihHari(d);
@@ -68,7 +74,7 @@ export default function Kalender() {
   }).length;
 
   const kelompok = {};
-  tugas.forEach(t => {
+  tugasValid.forEach(t => {
     const { bulan, tahun } = bagianDeadline(t.deadline);
     const nomorTahun = parseInt(tahun, 10);
     if (!bulan || Number.isNaN(nomorTahun) || nomorTahun < 2026) return;
@@ -103,7 +109,7 @@ export default function Kalender() {
     : (tahunAktif ? bulanUrut[tahunAktif]?.[0] : null);
 
   useEffect(() => {
-    if (tugas.length === 0) {
+    if (tugasValid.length === 0) {
       setTahunBuka(null);
       setBulanBuka(null);
       return;
@@ -113,7 +119,7 @@ export default function Kalender() {
     const tahunAwal = kelompok[tahunSekarang] ? tahunSekarang : tahunUrut[0];
     setTahunBuka(tahunAwal || null);
     setBulanBuka(tahunAwal ? (bulanUrut[tahunAwal]?.[0] || null) : null);
-  }, [tugas.length]);
+  }, [tugasValid.length]);
 
   function toggleTahun(tahun) {
     setTahunBuka(sebelumnya => (sebelumnya === tahun ? null : tahun));
@@ -124,7 +130,7 @@ export default function Kalender() {
     setBulanBuka(sebelumnya => (sebelumnya === bulan ? null : bulan));
   }
 
-  if (tugas.length === 0) {
+  if (tugasValid.length === 0) {
     return (
       <section className="p-8">
         <h2 className="text-2xl font-bold text-slate-800">Kalender Deadline</h2>
@@ -154,7 +160,7 @@ export default function Kalender() {
         </div>
         <div className="rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Total Tugas</p>
-          <p className="mt-1 text-2xl font-bold text-cyan-700">{tugas.length}</p>
+          <p className="mt-1 text-2xl font-bold text-cyan-700">{tugasValid.length}</p>
         </div>
         <div className="rounded-xl bg-white border p-4">
           <p className="text-[15px] text-slate-600">Deadline Terdekat</p>
