@@ -158,7 +158,7 @@ export default function Kalender() {
 
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-xl bg-white border p-4">
-          <p className="text-[15px] text-slate-600">Tanggal Deadline</p>
+          <p className="text-[15px] text-slate-600">Tanggal Unik</p>
           <p className="mt-1 text-2xl font-bold text-slate-800">{hariUnik.length}</p>
         </div>
         <div className="rounded-xl bg-white border p-4">
