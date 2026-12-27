@@ -5,7 +5,8 @@ import { useMatkul } from "../context/MatkulContext.jsx";
 import DropdownWaktu from "../components/DropdownWaktu.jsx";
 
 const bulanList = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Ags","Sep","Okt","Nov","Des"];
-const tahunList = [2026, 2027, 2028, 2029, 2030];
+const tahunSekarang = new Date().getFullYear();
+const tahunList = Array.from({ length: 5 }, (_, i) => tahunSekarang + i);
 const bulanIndex = { Jan:0, Feb:1, Mar:2, Apr:3, Mei:4, Jun:5, Jul:6, Ags:7, Sep:8, Okt:9, Nov:10, Des:11 };
 
 function hariIni() {
