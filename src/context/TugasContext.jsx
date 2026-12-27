@@ -8,7 +8,7 @@ function urutkan(list) {
   return [...list].sort((a, b) => {
     const selisih = prioritas[a.status] - prioritas[b.status];
     if (selisih !== 0) return selisih;
-    return a.id - b.id;
+    return b.id - a.id;
   });
 }
 
