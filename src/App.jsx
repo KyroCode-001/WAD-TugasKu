@@ -19,7 +19,6 @@ export default function App() {
         <Route path="/tugas/baru" element={<TambahTugas />} />
         <Route path="/tugas/:id" element={<DetailTugas />} />
         <Route path="/kalender" element={<Kalender />} />
-        <Route path="/kalender/:tanggal" element={<Kalender />} />
         <Route path="/statistik" element={<Statistik />} />
         <Route path="/arsip" element={<Arsip />} />
         <Route path="/tips" element={<Tips />} />
