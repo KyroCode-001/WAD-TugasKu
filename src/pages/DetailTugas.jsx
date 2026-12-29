@@ -9,6 +9,9 @@ const warnaBadge = {
 };
 const labelBadge = { selesai: "Selesai", berjalan: "Berjalan", terlewat: "Terlewat" };
 const bulanList = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Ags","Sep","Okt","Nov","Des"];
+const tahunSekarang = new Date().getFullYear();
+const tahunList = Array.from({ length: 5 }, (_, i) => tahunSekarang + i);
+const bulanIndex = { Jan:0, Feb:1, Mar:2, Apr:3, Mei:4, Jun:5, Jul:6, Ags:7, Sep:8, Okt:9, Nov:10, Des:11 };
 
 function parseDeadline(dl) {
   const parts = (dl || "").trim().split(/\s+/);
@@ -16,6 +19,15 @@ function parseDeadline(dl) {
   const bulan = parts[1] ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1).toLowerCase() : "Jan";
   const tahun = parts[2] || String(new Date().getFullYear());
   return { hari, bulan, tahun };
+}
+
+function tanggalValid({ hari, bulan, tahun }) {
+  const d = Number(hari);
+  const y = Number(tahun);
+  const m = bulanIndex[bulan];
+  if (!d || Number.isNaN(y) || m === undefined) return false;
+  const target = new Date(y, m, d);
+  return target.getDate() === d && target.getMonth() === m && target.getFullYear() === y;
 }
 
 function kapital(str) {
@@ -91,13 +103,18 @@ export default function DetailTugas() {
                   {bulanList.map(b => <option key={b} value={b}>{b}</option>)}
                 </select>
                 <select value={dl.tahun} onChange={e => setDl({ ...dl, tahun: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1 text-[15px]">
-                  {[2026,2027,2028,2029,2030].map(y => <option key={y} value={y}>{y}</option>)}
+                  {tahunList.map(y => <option key={y} value={y}>{y}</option>)}
                 </select>
-                <button onClick={simpanDeadline} className="rounded-lg bg-cyan-700 text-white px-3 py-1 text-[15px] font-semibold hover:bg-cyan-800">Simpan</button>
+                <button onClick={simpanDeadline} disabled={!tanggalValid(dl)} className="rounded-lg bg-cyan-700 text-white px-3 py-1 text-[15px] font-semibold hover:bg-cyan-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed">Simpan</button>
                 <button onClick={() => setEdit(false)} className="rounded-lg bg-slate-100 text-slate-600 px-3 py-1 text-[15px] font-semibold hover:bg-slate-200">Batal</button>
               </div>
             )}
           </div>
+          {edit && !tanggalValid(dl) && (
+            <p className="mt-2 text-[13px] font-semibold text-rose-600">
+              Tanggal tidak valid. Periksa kembali tanggal dan bulannya.
+            </p>
+          )}
 
           <div className="mt-6 flex flex-wrap gap-2">
             <button onClick={() => ubahStatus(t.id, "berjalan")} className="rounded-lg bg-amber-500 text-white px-4 py-2 text-[15px] font-semibold hover:bg-amber-600 shadow-sm">
