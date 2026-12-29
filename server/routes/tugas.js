@@ -1,6 +1,8 @@
 const router = require("express").Router();
 const pool = require("../db");
-const { deadlineLewat, normalisasiStatus } = require("../lib/tanggal");
+const { parseDeadline, deadlineValid, deadlineLewat, normalisasiStatus } = require("../lib/tanggal");
+
+const STATUS_VALID = ["berjalan", "selesai", "terlewat"];
 
 const SELECT_TUGAS = `
   SELECT t.id, t.judul, t.matkul_id, m.nama AS matkul,
@@ -53,8 +55,22 @@ router.post("/", async (req, res) => {
     if (!judul || !matkul_id || !deadline) {
       return res.status(400).json({ error: "judul, matkul_id, dan deadline wajib diisi" });
     }
+    if (!String(judul).trim()) {
+      return res.status(400).json({ error: "Judul tugas tidak boleh kosong" });
+    }
+    if (status !== undefined && !STATUS_VALID.includes(status)) {
+      return res.status(400).json({ error: "Status harus berjalan, selesai, atau terlewat" });
+    }
+    if (!deadlineValid(deadline)) {
+      return res.status(400).json({ error: "Format deadline tidak valid" });
+    }
     if (deadlineLewat(deadline)) {
       return res.status(400).json({ error: "Deadline tidak boleh lewat dari hari ini" });
+    }
+
+    const matkulAda = await pool.query("SELECT 1 FROM matkul WHERE id = $1", [matkul_id]);
+    if (matkulAda.rowCount === 0) {
+      return res.status(400).json({ error: "Mata kuliah tidak ditemukan" });
     }
 
     const statusAwal = status || "berjalan";
@@ -68,6 +84,12 @@ router.post("/", async (req, res) => {
     const lengkap = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [hasil.rows[0].id]);
     res.status(201).json(lengkap.rows[0]);
   } catch (err) {
+    if (err.code === "23503") {
+      return res.status(400).json({ error: "Mata kuliah tidak ditemukan" });
+    }
+    if (err.code === "23514") {
+      return res.status(400).json({ error: "Data tugas tidak memenuhi aturan database" });
+    }
     res.status(500).json({ error: err.message });
   }
 });

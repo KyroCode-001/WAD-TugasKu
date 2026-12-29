@@ -16,6 +16,18 @@ function parseDeadline(deadline) {
   return new Date(y, BULAN[mon], d);
 }
 
+// Tanggal seperti "31 Feb 2027" akan digeser JS ke bulan berikutnya.
+// Jadi selain bisa dibaca, hasilnya harus sama dengan angka yang diketik.
+function deadlineValid(deadline) {
+  const target = parseDeadline(deadline);
+  if (!target) return false;
+  const parts = String(deadline).trim().split(/\s+/);
+  const d = parseInt(parts[0], 10);
+  const mon = (parts[1] || "").toLowerCase();
+  const y = parts[2] ? parseInt(parts[2], 10) : new Date().getFullYear();
+  return target.getDate() === d && target.getMonth() === BULAN[mon] && target.getFullYear() === y;
+}
+
 function deadlineLewat(deadline) {
   const target = parseDeadline(deadline);
   if (!target) return false;
@@ -35,4 +47,4 @@ function normalisasiStatus(status, deadline, manual) {
   return status;
 }
 
-module.exports = { parseDeadline, deadlineLewat, normalisasiStatus };
+module.exports = { parseDeadline, deadlineValid, deadlineLewat, normalisasiStatus };
