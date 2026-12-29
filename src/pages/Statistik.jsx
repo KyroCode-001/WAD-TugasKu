@@ -115,7 +115,7 @@ export default function Statistik() {
                     <span className="text-[13px] text-slate-600">Blok {m.blok}</span>
                     <button onClick={() => mulaiEdit(m)} className="text-cyan-700 text-[13px] font-semibold">Ubah</button>
                     {!dipakai && (
-                      <button onClick={() => hapusMatkul(m.id)} className="text-rose-500 text-[13px] font-semibold">Hapus</button>
+                      <button onClick={() => { if (window.confirm(`Hapus mata kuliah "${m.nama}"?`)) hapusMatkul(m.id); }} className="text-rose-500 text-[13px] font-semibold">Hapus</button>
                     )}
                   </>
                 )}

@@ -109,7 +109,7 @@ export default function DetailTugas() {
             <button onClick={() => ubahStatus(t.id, "terlewat")} className="rounded-lg bg-rose-500 text-white px-4 py-2 text-[15px] font-semibold hover:bg-rose-600 shadow-sm">
               Tandai Terlewat
             </button>
-            <button onClick={() => { hapusTugas(t.id); navigate("/deadline"); }} className="rounded-lg bg-slate-100 text-rose-600 px-4 py-2 text-[15px] font-semibold hover:bg-rose-50 border border-rose-200">
+            <button onClick={() => { if (window.confirm("Hapus tugas ini? Tindakan tidak bisa dibatalkan.")) { hapusTugas(t.id); navigate("/deadline"); } }} className="rounded-lg bg-slate-100 text-rose-600 px-4 py-2 text-[15px] font-semibold hover:bg-rose-50 border border-rose-200">
               Hapus
             </button>
           </div>
