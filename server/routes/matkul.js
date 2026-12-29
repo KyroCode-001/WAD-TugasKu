@@ -16,6 +16,7 @@ router.post("/", async (req, res) => {
   try {
     const { nama, blok } = req.body;
     if (!nama || !blok) return res.status(400).json({ error: "nama dan blok wajib diisi" });
+    if (!String(nama).trim()) return res.status(400).json({ error: "Nama mata kuliah tidak boleh kosong" });
     if (!["A", "B"].includes(blok)) return res.status(400).json({ error: "blok harus A atau B" });
 
     const hasil = await pool.query(
@@ -38,6 +39,7 @@ router.put("/:id", async (req, res) => {
     const item = lama.rows[0];
     const nama = req.body.nama !== undefined ? req.body.nama : item.nama;
     const blok = req.body.blok !== undefined ? req.body.blok : item.blok;
+    if (!String(nama).trim()) return res.status(400).json({ error: "Nama mata kuliah tidak boleh kosong" });
     if (!["A", "B"].includes(blok)) return res.status(400).json({ error: "blok harus A atau B" });
 
     const hasil = await pool.query(
