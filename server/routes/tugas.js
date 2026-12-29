@@ -74,11 +74,12 @@ router.post("/", async (req, res) => {
     }
 
     const statusAwal = status || "berjalan";
+    const manualAwal = status !== undefined;
     const hasil = await pool.query(
       `INSERT INTO tugas (judul, matkul_id, deadline, status, manual)
-       VALUES ($1, $2, $3, $4, FALSE)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING id`,
-      [judul, matkul_id, deadline, statusAwal]
+      [judul, matkul_id, deadline, statusAwal, manualAwal]
     );
 
     const lengkap = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [hasil.rows[0].id]);
