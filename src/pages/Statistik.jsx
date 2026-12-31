@@ -14,7 +14,8 @@ export default function Statistik() {
   const [editBlok, setEditBlok] = useState("A");
 
   const perMatkul = tugas.reduce((acc, t) => {
-    acc[t.matkul] = (acc[t.matkul] || 0) + 1;
+    const nama = t.matkul || "Tanpa mata kuliah";
+    acc[nama] = (acc[nama] || 0) + 1;
     return acc;
   }, {});
   const selesai = tugas.filter(t => t.status === "selesai").length;
