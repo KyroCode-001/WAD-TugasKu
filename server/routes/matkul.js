@@ -17,7 +17,13 @@ router.post("/", async (req, res) => {
     const { nama, blok } = req.body;
     if (!nama || !blok) return res.status(400).json({ error: "nama dan blok wajib diisi" });
     if (!String(nama).trim()) return res.status(400).json({ error: "Nama mata kuliah tidak boleh kosong" });
+    if (String(nama).trim().length > 100) return res.status(400).json({ error: "Nama mata kuliah maksimal 100 karakter" });
     if (!["A", "B"].includes(blok)) return res.status(400).json({ error: "blok harus A atau B" });
+
+    const kembar = await pool.query("SELECT 1 FROM matkul WHERE LOWER(nama) = LOWER($1)", [nama.trim()]);
+    if (kembar.rowCount > 0) {
+      return res.status(409).json({ error: "Mata kuliah dengan nama itu sudah ada" });
+    }
 
     const hasil = await pool.query(
       "INSERT INTO matkul (nama, blok) VALUES ($1, $2) RETURNING id, nama, blok",
@@ -25,7 +31,7 @@ router.post("/", async (req, res) => {
     );
     res.status(201).json(hasil.rows[0]);
   } catch (err) {
-    if (err.code === "23505") return res.status(409).json({ error: "Mata kuliah sudah ada" });
+    if (err.code === "23505") return res.status(409).json({ error: "Mata kuliah dengan nama itu sudah ada" });
     res.status(500).json({ error: err.message });
   }
 });
@@ -33,6 +39,7 @@ router.post("/", async (req, res) => {
 // PUT ubah matkul
 router.put("/:id", async (req, res) => {
   try {
+    if (!/^\d+$/.test(String(req.params.id))) return res.status(400).json({ error: "id mata kuliah harus berupa angka" });
     const lama = await pool.query("SELECT * FROM matkul WHERE id = $1", [req.params.id]);
     if (lama.rowCount === 0) return res.status(404).json({ error: "Mata kuliah tidak ditemukan" });
 
@@ -40,7 +47,16 @@ router.put("/:id", async (req, res) => {
     const nama = req.body.nama !== undefined ? req.body.nama : item.nama;
     const blok = req.body.blok !== undefined ? req.body.blok : item.blok;
     if (!String(nama).trim()) return res.status(400).json({ error: "Nama mata kuliah tidak boleh kosong" });
+    if (String(nama).trim().length > 100) return res.status(400).json({ error: "Nama mata kuliah maksimal 100 karakter" });
     if (!["A", "B"].includes(blok)) return res.status(400).json({ error: "blok harus A atau B" });
+
+    const kembar = await pool.query(
+      "SELECT 1 FROM matkul WHERE LOWER(nama) = LOWER($1) AND id <> $2",
+      [nama.trim(), req.params.id]
+    );
+    if (kembar.rowCount > 0) {
+      return res.status(409).json({ error: "Mata kuliah dengan nama itu sudah ada" });
+    }
 
     const hasil = await pool.query(
       "UPDATE matkul SET nama = $1, blok = $2 WHERE id = $3 RETURNING id, nama, blok",
@@ -48,7 +64,7 @@ router.put("/:id", async (req, res) => {
     );
     res.json(hasil.rows[0]);
   } catch (err) {
-    if (err.code === "23505") return res.status(409).json({ error: "Mata kuliah sudah ada" });
+    if (err.code === "23505") return res.status(409).json({ error: "Mata kuliah dengan nama itu sudah ada" });
     res.status(500).json({ error: err.message });
   }
 });
@@ -56,6 +72,7 @@ router.put("/:id", async (req, res) => {
 // DELETE hapus matkul (ditolak jika masih dipakai tugas)
 router.delete("/:id", async (req, res) => {
   try {
+    if (!/^\d+$/.test(String(req.params.id))) return res.status(400).json({ error: "id mata kuliah harus berupa angka" });
     const dipakai = await pool.query("SELECT 1 FROM tugas WHERE matkul_id = $1 LIMIT 1", [req.params.id]);
     if (dipakai.rowCount > 0) {
       return res.status(409).json({ error: "Mata kuliah masih dipakai tugas, tidak bisa dihapus" });
