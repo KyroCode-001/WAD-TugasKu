@@ -27,6 +27,33 @@ function normalisasiBaris(rows) {
   }));
 }
 
+function idValid(id) {
+  return /^\d+$/.test(String(id));
+}
+
+// Aturan isi tugas, dipakai POST dan PUT supaya tidak ada pintu belakang.
+function cekIsiTugas({ judul, matkul_id, deadline, status }) {
+  if (!judul || !matkul_id || !deadline) {
+    return "judul, matkul_id, dan deadline wajib diisi";
+  }
+  if (String(judul).length > 200) {
+    return "Judul tugas maksimal 200 karakter";
+  }
+  if (!String(judul).trim()) {
+    return "Judul tugas tidak boleh kosong";
+  }
+  if (!idValid(matkul_id)) {
+    return "matkul_id harus berupa angka";
+  }
+  if (status !== undefined && !STATUS_VALID.includes(status)) {
+    return "Status harus berjalan, selesai, atau terlewat";
+  }
+  if (!deadlineValid(deadline)) {
+    return "Format deadline tidak valid (contoh: 17 Nov 2026)";
+  }
+  return null;
+}
+
 // GET semua tugas
 router.get("/", async (req, res) => {
   try {
@@ -40,6 +67,7 @@ router.get("/", async (req, res) => {
 // GET satu tugas
 router.get("/:id", async (req, res) => {
   try {
+    if (!idValid(req.params.id)) return res.status(400).json({ error: "id tugas harus berupa angka" });
     const hasil = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [req.params.id]);
     if (hasil.rowCount === 0) return res.status(404).json({ error: "Tugas tidak ditemukan" });
     res.json(normalisasiBaris(hasil.rows)[0]);
@@ -52,18 +80,9 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
   try {
     const { judul, matkul_id, deadline, status } = req.body;
-    if (!judul || !matkul_id || !deadline) {
-      return res.status(400).json({ error: "judul, matkul_id, dan deadline wajib diisi" });
-    }
-    if (!String(judul).trim()) {
-      return res.status(400).json({ error: "Judul tugas tidak boleh kosong" });
-    }
-    if (status !== undefined && !STATUS_VALID.includes(status)) {
-      return res.status(400).json({ error: "Status harus berjalan, selesai, atau terlewat" });
-    }
-    if (!deadlineValid(deadline)) {
-      return res.status(400).json({ error: "Format deadline tidak valid" });
-    }
+    const pesan = cekIsiTugas({ judul, matkul_id, deadline, status });
+    if (pesan) return res.status(400).json({ error: pesan });
+
     if (deadlineLewat(deadline)) {
       return res.status(400).json({ error: "Deadline tidak boleh lewat dari hari ini" });
     }
@@ -98,6 +117,8 @@ router.post("/", async (req, res) => {
 // PUT ubah tugas (judul, matkul, deadline, status)
 router.put("/:id", async (req, res) => {
   try {
+    if (!idValid(req.params.id)) return res.status(400).json({ error: "id tugas harus berupa angka" });
+
     const lama = await pool.query("SELECT * FROM tugas WHERE id = $1", [req.params.id]);
     if (lama.rowCount === 0) return res.status(404).json({ error: "Tugas tidak ditemukan" });
 
@@ -106,9 +127,18 @@ router.put("/:id", async (req, res) => {
     const matkul_id = req.body.matkul_id !== undefined ? req.body.matkul_id : item.matkul_id;
     const deadline = req.body.deadline !== undefined ? req.body.deadline : item.deadline;
 
+    const pesan = cekIsiTugas({ judul, matkul_id, deadline, status: req.body.status });
+    if (pesan) return res.status(400).json({ error: pesan });
+
+    if (req.body.deadline !== undefined) {
+      const matkulAda = await pool.query("SELECT 1 FROM matkul WHERE id = $1", [matkul_id]);
+      if (matkulAda.rowCount === 0) return res.status(400).json({ error: "Mata kuliah tidak ditemukan" });
+    }
+
     let status = req.body.status !== undefined ? req.body.status : item.status;
     let manual = item.manual;
-    if (req.body.status !== undefined && req.body.status !== item.status) {
+    const statusTampil = normalisasiStatus(item.status, item.deadline, item.manual);
+    if (req.body.status !== undefined && req.body.status !== statusTampil) {
       manual = true;
     }
     status = normalisasiStatus(status, deadline, manual);
@@ -121,8 +151,10 @@ router.put("/:id", async (req, res) => {
     );
 
     const lengkap = await pool.query(`${SELECT_TUGAS} WHERE t.id = $1`, [req.params.id]);
-    res.json(lengkap.rows[0]);
+    res.json(normalisasiBaris(lengkap.rows)[0]);
   } catch (err) {
+    if (err.code === "23503") return res.status(400).json({ error: "Mata kuliah tidak ditemukan" });
+    if (err.code === "23514") return res.status(400).json({ error: "Data tugas tidak memenuhi aturan database" });
     res.status(500).json({ error: err.message });
   }
 });
@@ -130,6 +162,7 @@ router.put("/:id", async (req, res) => {
 // DELETE hapus tugas
 router.delete("/:id", async (req, res) => {
   try {
+    if (!idValid(req.params.id)) return res.status(400).json({ error: "id tugas harus berupa angka" });
     const hasil = await pool.query("DELETE FROM tugas WHERE id = $1 RETURNING id", [req.params.id]);
     if (hasil.rowCount === 0) return res.status(404).json({ error: "Tugas tidak ditemukan" });
     res.json({ pesan: "Tugas dihapus", id: hasil.rows[0].id });
